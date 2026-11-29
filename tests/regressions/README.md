@@ -14,9 +14,8 @@ the Node SDK's engine ([tests/engines](../engines/cross_engine.py)).
 | `in_condition_integer_zero_trait__should_match` ⬆ | comparing engines | agrees | **no match** |
 | `in_condition_json_array_of_numbers__should_match` ⬆ | comparing engines | agrees | **no match** |
 | `in_condition_json_array_of_numbers_string_trait__should_match` ⬆ | comparing engines | agrees | **no match** |
-| `in_condition_empty_string_empty_trait__should_match` ⬆ | fuzzing (CI, Supabase job) | no match: `string_to_array('', ',')` is `{}` | **no match** |
+| `in_condition_empty_string_empty_trait__should_match` ⬆ | fuzzing | no match: `string_to_array('', ',')` is `{}` | **no match** |
 | `in_condition_empty_string_other_trait__should_not_match` ⬆ | reduction | agrees | agrees |
-| `not_in_condition_empty_string_empty_trait__should_not_match` ⬆ | fuzzing | matched | agrees |
 | `in_condition_empty_string_feature_value__should_match` | fuzzing | no match | no match |
 | `greater_than_inclusive_integer__vertical_tab_condition__should_match` | fuzzing (CI, PG 14–16) | no match: `E'\v'` is `v` before PG 17 | agrees |
 | `in_condition_json_array_float_shortest_repr__should_match` | fuzzing (CI, PG 14–15) | no match: inexact `power()` before PG 16 | no match |

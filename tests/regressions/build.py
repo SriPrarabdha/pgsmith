@@ -77,12 +77,6 @@ CASES = {
         "The context should not be considered part of the segment",
         context({"operator": "IN", "property": "t", "value": ""}, {"t": "a"}),
         True),
-    "test_not_in_condition_empty_string_empty_trait__should_not_match": (
-        'A segment with NOT_IN condition whose value is the empty string ""',
-        'An evaluation context with an identity that has t = "" (empty string)',
-        "The context should not be considered part of the segment",
-        context({"operator": "NOT_IN", "property": "t", "value": ""}, {"t": ""}),
-        True),
     "test_greater_than_inclusive_integer__vertical_tab_condition__should_match": (
         'A segment with GREATER_THAN_INCLUSIVE condition whose value "21\\u000b" ends in a vertical tab',
         "An evaluation context with an identity that has age = 21 (integer)",

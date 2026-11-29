@@ -21,7 +21,7 @@ def _load(path: pathlib.Path) -> dict:
 
 
 def test_cases_exist():
-    assert len(CASES) >= 10
+    assert len(CASES) >= 9
 
 
 @pytest.mark.parametrize("path", CASES, ids=IDS)

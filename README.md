@@ -170,7 +170,7 @@ correctness baseline. Details: [how it works](docs/how-it-works.md).
 | The official engine (flagsmith-flag-engine 11.1.2) on random configurations | **5,000** configurations, both tiers, **0** differences |
 | The official SDK's mapper, for in-database sync | **10,000** documents (half deliberately broken), **0** differences |
 | A live self-hosted Flagsmith 2.295.2, through the official SDK | **10,000** identities × every flag, **0** mismatches |
-| Counterexamples from fuzzing and from comparing Flagsmith's engines, as engine-test-data cases ([tests/regressions](tests/regressions/)) | **10** cases, official engine and both tiers |
+| Counterexamples from fuzzing and from comparing Flagsmith's engines, as engine-test-data cases ([tests/regressions](tests/regressions/)) | **9** cases, official engine and both tiers |
 | The [examples](examples/), against the official SDK's local evaluation | every flag of 303 users, identity overrides included, **0** differences |
 
 CI runs all of it on PostgreSQL 14, 15, 16, 17 and 18 and on Supabase's image through pg_tle, in a non-C locale.
@@ -212,7 +212,7 @@ Re-implementing Flagsmith's engine meant checking it closely, and some of what t
 - **Flagsmith's engines disagree.** The Node SDK (9.5.0, local evaluation) and the Python engine behind Flagsmith's
   API put different users in a segment for `IN` conditions on integer `0`, on a JSON list of numbers, and on an
   empty string. A CI job reruns the comparison on every push ([tests/engines](tests/engines/cross_engine.py)).
-- **Six new engine-test-data cases**, in its own format ([tests/regressions](tests/regressions/)). No version of
+- **Five new engine-test-data cases**, in its own format ([tests/regressions](tests/regressions/)). No version of
   engine-test-data covers these conditions, which is how the Node SDK passes the suite while disagreeing with the
   API.
 
