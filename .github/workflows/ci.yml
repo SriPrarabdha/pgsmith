@@ -31,7 +31,7 @@ jobs:
           docker cp extension/dist/pgsmith--$(cat extension/VERSION).sql $C:$S/extension/
           docker cp extension/dist/pgsmith.control $C:$S/extension/
           docker exec $C psql -U postgres -d pgfs -c 'CREATE EXTENSION pgsmith'
-      - run: .venv/bin/pytest tests -p no:warnings
+      - run: .venv/bin/pytest tests -p no:warnings --hypothesis-seed=20261129   # fixed seed: reproducible badge; `make fuzz` runs fresh random examples
   supabase-pgtle:
     name: Supabase (pg_tle)
     runs-on: ubuntu-latest

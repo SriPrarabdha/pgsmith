@@ -51,7 +51,7 @@ BEGIN
   IF s !~ '^[ \t\n\r\f\v]*[-+]?[0-9](_?[0-9])*[ \t\n\r\f\v]*$' THEN
     RETURN NULL;
   END IF;
-  RETURN replace(btrim(s, E' \t\n\r\f\v'), '_', '')::numeric;
+  RETURN replace(btrim(s, E' \t\n\r\f\x0b'), '_', '')::numeric;
 END $$;
 
 -- Python float(x) for a str x: NULL where Python raises ValueError.
@@ -63,7 +63,7 @@ BEGIN
   IF octet_length(s) <> length(s) THEN
     s := translate(s, flagsmith._py_num_tr_from(), flagsmith._py_num_tr_to());
   END IF;
-  s := btrim(s, E' \t\n\r\f\v');
+  s := btrim(s, E' \t\n\r\f\x0b');
   l := lower(s);
   IF l IN ('inf', '+inf', 'infinity', '+infinity') THEN RETURN 'Infinity'::float8; END IF;
   IF l IN ('-inf', '-infinity') THEN RETURN '-Infinity'::float8; END IF;
@@ -113,7 +113,7 @@ BEGIN
   FOR p IN greatest(1, start_p - 1) .. 17 LOOP
     sc := p - decpt;
     lo := trunc(ex, sc);
-    hi := lo + power(10::numeric, -sc);
+    hi := lo + ('1e' || (-sc))::numeric;  -- exact; power() is inexact for large negative exponents before PG 16
     ok_lo := lo > 0 AND flagsmith._dec_to_float8(lo::text) = x;
     ok_hi := flagsmith._dec_to_float8(hi::text) = x;
     IF ok_lo OR ok_hi THEN

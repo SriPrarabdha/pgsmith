@@ -9,7 +9,7 @@ import struct
 import pytest
 import semver
 from flag_engine.utils.hashing import get_hashed_percentage_for_object_ids
-from hypothesis import HealthCheck, given, settings
+from hypothesis import HealthCheck, example, given, settings
 from hypothesis import strategies as st
 
 N = int(os.environ.get("PGSMITH_FUZZ_EXAMPLES", "300"))
@@ -43,6 +43,8 @@ numberish = st.one_of(
 
 @SETTINGS
 @given(st.lists(numberish, min_size=1, max_size=40))
+# found by CI fuzzing on PG 14-16: E'\v' is the letter v there, so vertical tabs were not stripped
+@example(["0\x0b", "\x0b1.5\x0b", "v1v", "1v", "v1.0", "\x0c2\x0c"])
 def test_py_int_and_float(cur, xs):
     cur.execute("SELECT flagsmith.py_int(x)::text, flagsmith.py_float(x) FROM unnest(%s::text[]) x", (xs,))
     for x, (i, f) in zip(xs, cur.fetchall()):
@@ -62,6 +64,8 @@ finite = st.floats(allow_nan=True, allow_infinity=True)
 
 @SETTINGS
 @given(st.lists(finite, min_size=1, max_size=50))
+# found by CI fuzzing on PG 14-15: power(10::numeric, -n) is inexact there for large n
+@example([1.9237469644761165e-215, 5e-324, 2.2250738585072014e-308, 1.7976931348623157e308])
 def test_py_float_repr(cur, xs):
     cur.execute("SELECT flagsmith.py_float_repr(x) FROM unnest(%s::float8[]) x", (xs,))
     assert [r[0] for r in cur.fetchall()] == [repr(x) for x in xs]
