@@ -1,6 +1,8 @@
-# Tag vX.Y.Z (matching extension/VERSION) to publish a release: the install scripts
-# and the database.dev package as release assets, and the sync service image on GHCR.
-# To (re)publish only the image for an existing tag: gh workflow run release.yml -f tag=vX.Y.Z
+# Tag vX.Y.Z (matching extension/VERSION) to publish a release: the install scripts and the
+# database.dev package as release assets, built with Python 3.12 (the Unicode tables come from it).
+# Rebuild an existing release's assets: gh workflow run release.yml -f tag=vX.Y.Z
+# Publish the sync service image too:   gh workflow run release.yml -f tag=vX.Y.Z -f image=true
+#   (needs the package's GitHub Actions access allowed once in the package settings)
 name: Release
 on:
   push:
@@ -8,40 +10,53 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: Existing tag to publish the sync service image for (e.g. v0.1.0)
+        description: Existing tag (e.g. v0.1.0)
         required: true
+      image:
+        description: Also push the sync service image to ghcr.io
+        type: boolean
+        default: false
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
 jobs:
   release:
-    if: github.event_name == 'push'
     runs-on: ubuntu-latest
     permissions:
-      contents: write   # create the release
-    steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
-      - name: Check the tag matches extension/VERSION
-        run: test "${GITHUB_REF_NAME#v}" = "$(cat extension/VERSION)"
-      - name: Build
-        run: |
-          python3 extension/build.py
-          V=$(cat extension/VERSION)
-          mkdir release
-          cp extension/dist/pgsmith--$V.sql extension/dist/pgsmith.control extension/dist/pgsmith--$V.pgtle.sql release/
-          tar -C extension/dist -czf release/pgsmith-$V-dbdev.tar.gz dbdev
-      - name: GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" release/* --title "pgsmith $GITHUB_REF_NAME" --generate-notes --verify-tag
-  image:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write   # push the image to ghcr.io
-    env:
-      TAG: ${{ inputs.tag || github.ref_name }}
+      contents: write   # create the release or replace its assets
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
         with:
           ref: ${{ inputs.tag || github.ref_name }}
+      - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86  # v5
+      - name: Check the tag matches extension/VERSION
+        run: test "${TAG#v}" = "$(cat extension/VERSION)"
+      - name: Build with Python 3.12
+        run: |
+          uv run --no-project --python 3.12 python extension/build.py
+          V=$(cat extension/VERSION)
+          mkdir release
+          cp extension/dist/pgsmith--$V.sql extension/dist/pgsmith.control extension/dist/pgsmith--$V.pgtle.sql release/
+          tar -C extension/dist -czf release/pgsmith-$V-dbdev.tar.gz dbdev
+          head -c 400 release/pgsmith--$V.sql | grep -o 'Python 3.12[^,]*, Unicode [0-9.]*' || true
+      - name: GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release/* --clobber
+          else
+            gh release create "$TAG" release/* --title "pgsmith $TAG" --generate-notes --verify-tag
+          fi
+  image:
+    if: github.event_name == 'workflow_dispatch' && inputs.image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write   # push the image to ghcr.io
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          ref: ${{ inputs.tag }}
       - name: Sync service image (ghcr.io)
         env:
           GH_TOKEN: ${{ github.token }}

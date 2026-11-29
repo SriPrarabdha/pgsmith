@@ -63,3 +63,5 @@ jobs:
       - uses: astral-sh/setup-uv@d4b2f3b6ecc6e67c4457f6d3e41ec42d3d0fcb86  # v5
       - run: uv venv --python 3.12 && uv pip install -e '.[dev]'
       - run: make audit PY=.venv/bin/python
+      - name: The sync service image builds and starts
+        run: docker build -q -f tools/Dockerfile -t pgsmith-sync . && docker run --rm pgsmith-sync pgsmith --help >/dev/null
