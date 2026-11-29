@@ -1,6 +1,9 @@
 """make proof: run the evidence behind the README's Proof table and print one summary.
 
-  make proof                                  # against $PGSMITH_DSN (default: the dev database)
+The suites load test configurations, roles and environments, so they run against a scratch database:
+`make db` starts one (a disposable Postgres 17 on port 55417). Live parity uses the quickstart stack.
+
+  make db && make proof                       # against $PGSMITH_DSN (default: the make db database)
   PGSMITH_FUZZ_EXAMPLES=5000 make proof       # more fuzzing per property
   PROOF_PARITY_SAMPLE=10000 make proof        # live parity sample size (needs make quickstart + demos/.env)
 """
@@ -67,6 +70,14 @@ def main() -> int:
     dsn = os.environ.get("PGSMITH_DSN", "postgresql://postgres:pgfs@127.0.0.1:55417/pgfs")
     print(f"\npgsmith proof  ·  {re.sub(r':[^:@/]*@', ':***@', dsn)}  ·  {FUZZ} fuzz examples per property\n")
     ok = True
+    try:
+        import psycopg
+        psycopg.connect(dsn, connect_timeout=3).close()
+    except Exception as e:  # noqa: BLE001 - any connection failure gets the same hint
+        print(f"no scratch database at that address ({type(e).__name__}).\n"
+              "  make db                 # a disposable Postgres 17 with pgsmith on 127.0.0.1:55417\n"
+              "  PGSMITH_DSN=... make proof   # or any scratch database with pgsmith installed (never production)")
+        return 2
 
     rows, took = pytest("tests/conformance")
     for tier in ("interpreter", "compiled"):
@@ -102,8 +113,8 @@ def main() -> int:
             cmd = [str(ROOT / ".venv/bin/pgsmith"), "parity", "--api", vals["FLAGSMITH_API_URL"],
                    "--server-key", vals["PROD_SERVER_KEY"],
                    "--population", "SELECT identifier, traits FROM app.users", "--sample", sample]
-            penv = {**os.environ, "PGSMITH_DSN": os.environ.get("PROOF_PARITY_DSN",
-                                                                 "postgresql://postgres:pgfs@127.0.0.1:55433/postgres")}
+            appdb = f"postgresql://postgres:pgfs@127.0.0.1:{os.environ.get('APPDB_PORT', '55433')}/postgres"
+            penv = {**os.environ, "PGSMITH_DSN": os.environ.get("PROOF_PARITY_DSN", appdb)}
             r = subprocess.run(cmd, cwd=ROOT, env=penv, capture_output=True, text=True, check=False, timeout=900)
             out = r.stdout.strip().splitlines()
             last = next((x for x in out if x.startswith("parity ")), (out or r.stderr.strip().splitlines() or ["no output"])[-1])

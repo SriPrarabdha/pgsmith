@@ -174,8 +174,8 @@ correctness baseline. Details: [how it works](docs/how-it-works.md).
 | The [examples](examples/), against the official SDK's local evaluation | every flag of 303 users, identity overrides included, **0** differences |
 
 CI runs all of it on PostgreSQL 14, 15, 16, 17 and 18 and on Supabase's image through pg_tle, in a non-C locale.
-`make proof` reruns the table in one command and prints a summary; `pgsmith parity` checks your own live
-Flagsmith against your own users.
+`make db && make proof` reruns the table in one command and prints a summary (with `make quickstart` running, it
+adds a live parity check). `pgsmith parity` checks your own live Flagsmith against your own users.
 
 **What fuzzing found.** Fuzzing finds real bugs: three this week, each now fixed and pinned as a regression case. Python's `''.split(',')` is `['']`, but Postgres' `string_to_array('', ',')` is empty,
 so `IN ''` missed empty values on every version. `E'\v'` is a vertical tab in PostgreSQL 17 but the letter `v` before

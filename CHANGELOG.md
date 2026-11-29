@@ -29,6 +29,29 @@ The first release.
 - A plain extension (PGXS), a pg_tle installer (Supabase, Amazon RDS / Aurora) and a database.dev package.
 - Least-privilege roles: `flagsmith_reader`, `flagsmith_tracker`, `flagsmith_planner`, `flagsmith_loader`.
 
+**Operations**
+- `pgsmith doctor` / `flagsmith.doctor()`: checks each environment, Flagsmith's own settings included ("Use identity
+  overrides in local evaluation", "Use consistent hashing"), and says how to fix what it finds; exits 1 on failure.
+- `pgsmith load FILE`: environment documents from files, such as the official Flagsmith CLI's
+  `flagsmith get -e environment` output.
+
+**Examples**
+- `examples/`: a Supabase RLS policy gated by a flag, a backfill, and analytics, each run in CI and checked against
+  the official SDK.
+
 **Verification**
 - 230/230 engine-test-data cases; differential fuzzing against the official engine and the official SDK mapper; live
   parity against self-hosted Flagsmith 2.295.2; PostgreSQL 14–18 and Supabase in CI.
+- `make proof`: the whole Proof table in one command.
+- `tests/regressions`: fuzzer and cross-engine counterexamples in engine-test-data format, replayed on both tiers.
+- A CI job comparing the Node SDK's engine with engine-test-data and the regression cases.
+
+**Fixed**
+- Found by fuzzing: `IN ""` never matched an empty value (`string_to_array('', ',')` is empty; Python's `''.split(',')` is `['']`).
+- Found by fuzzing: numeric condition values with a vertical tab failed to parse on PostgreSQL 14–16 (`E'\v'` is `v` there).
+- Found by fuzzing: `repr()` of very small floats was off by one digit on PostgreSQL 14–15 (`power(10::numeric, -n)` is inexact).
+- `health()` reported parity results left by a removed environment with the same key.
+
+**Upstream**
+- Flagsmith/flagsmith-nodejs-client#335: the Node SDK's `IN` disagrees with Flagsmith's API.
+- Flagsmith/engine-test-data#67: five `IN` cases.

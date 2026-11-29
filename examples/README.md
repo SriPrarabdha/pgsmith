@@ -22,7 +22,8 @@ psql $DB -f examples/03_analytics_by_flag.sql
 ```
 
 Then change `new_checkout` in Flagsmith (http://localhost:8000) and run `01_rls_policy.sql` again: once the sync
-has run, the same users see different rows.
+has run, the same users see different rows. Rows for users in percentage splits vary between installations, because
+splits hash each environment's own key.
 
 Output of `01_rls_policy.sql` on the demo stack:
 

@@ -28,10 +28,12 @@ make test-remote   # in-database sync, event delivery and the database.dev insta
 |---|---|
 | `make test` | conformance on both tiers, security properties, mapper, queue, tools |
 | `make fuzz` (`PGSMITH_FUZZ_EXAMPLES=2000`) | differential fuzzing against the official engine |
-| `make matrix` | PostgreSQL 14–18, Supabase through pg_tle, a non-C locale |
+| `make matrix` | PostgreSQL 14–18, Supabase through pg_tle, a non-C locale, fuzzing and examples included |
+| `make proof` | the README's Proof table, as one summary |
 | `make audit` | dependency vulnerabilities and static checks of the Python tools |
 
-CI runs the first and third on every push.
+CI runs all of these on every push, with a fixed Hypothesis seed; `make fuzz` draws fresh examples. When fuzzing
+finds a counterexample, reduce it to one condition in `tests/regressions/build.py`, so CI replays it from then on.
 
 ## Rules the code keeps
 
@@ -51,8 +53,11 @@ CI runs the first and third on every push.
 ```
 extension/sql/    the extension in load order        tests/conformance  Flagsmith's engine-test-data corpus
 extension/build.py  plain / pg_tle / database.dev    tests/fuzz         Hypothesis against the official engine
-tools/pgsmith/    pgsmith and flagshift (Python)     tests/sql          properties, security, mapper, queue
+tools/pgsmith/    pgsmith and flagshift (Python)     tests/sql          properties, security, mapper, queue, doctor
 bench/            benchmarks                         tests/remote       Supabase end to end
+examples/         RLS, backfill, analytics           tests/examples     the examples, checked against the SDK
+                                                     tests/regressions  counterexamples, engine-test-data format
+                                                     tests/engines      Flagsmith's Python and Node engines compared
 ```
 
 ## Reporting bugs and vulnerabilities
