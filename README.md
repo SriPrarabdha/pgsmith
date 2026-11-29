@@ -33,7 +33,7 @@
 
 <p align="center">
   <a href="demos/pgsmith-launch.mp4"><img alt="Watch the demo: a multivariate experiment run end to end inside Postgres, and FlagShift catching a bad release" src="assets/demo-video.jpg" width="720"></a><br>
-  <a href="demos/pgsmith-launch.mp4"><b>▶ Watch the 3-minute demo</b></a> (captioned; the experiment's traffic is simulated)
+  <a href="demos/pgsmith-launch.mp4"><b>▶ Watch the demo (2:45)</b></a> (captioned; the experiment's traffic is simulated)
   &nbsp;·&nbsp; <a href="https://sriprarabdha.github.io/pgsmith-playground/"><b>Try it live in your browser</b></a>
 </p>
 
@@ -81,7 +81,7 @@ Language Extension and on any **PostgreSQL 14–18** as a plain extension.
    `flagsmith-flag-engine`, from PyPI into Pyodide and checks pgsmith against it on inputs made up on the spot.
 3. In the [SQL console](https://sriprarabdha.github.io/pgsmith-playground/#/sql), run the examples *Row-level security gated by a flag* and *EXPLAIN a flag check
    over 10,000 users*, or write your own SQL.
-4. Watch the [3-minute video](demos/pgsmith-launch.mp4) for the whole stack: Flagsmith, Supabase, an experiment, and
+4. Watch the [2:45 video](demos/pgsmith-launch.mp4) for the whole stack: Flagsmith, Supabase, an experiment, and
    FlagShift catching a bad release. Run that stack yourself with [`make quickstart`](#quickstart).
 
 ## Why
