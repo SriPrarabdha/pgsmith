@@ -170,8 +170,8 @@ def test_unpin_serves_a_revert_that_arrived_while_pinned(cur, env_key):
     b = load(cur, ctx_with(env_key, False))
     cur.execute("SELECT flagsmith.pin(%s, %s)", (env_key, b))
     assert load(cur, ctx_with(env_key, True)) == a  # Flagsmith went back to A while pinned
-    cur.execute("SELECT count(*) FILTER (WHERE enabled) FROM flagsmith.get_flags('u', '{}', %s)", (env_key,))
-    assert cur.fetchone()[0] == 0  # still pinned to B
+    cur.execute("SELECT snapshot_id FROM flagsmith.environments() WHERE env_key = %s", (env_key,))
+    assert cur.fetchone()[0] == b  # still serving the pinned snapshot
     cur.execute("SELECT flagsmith.unpin(%s)", (env_key,))
     assert cur.fetchone()[0] == a
 
