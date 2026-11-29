@@ -1,0 +1,189 @@
+{
+ "id": 3,
+ "api_key": "7kFqzMjGwg7yrL8m8zKQQU",
+ "project": {
+  "id": 2,
+  "name": "engine-check",
+  "organisation": {
+   "id": 2,
+   "name": "engine-check",
+   "feature_analytics": false,
+   "stop_serving_flags": false,
+   "persist_trait_data": true
+  },
+  "hide_disabled_flags": false,
+  "segments": [
+   {
+    "id": 7,
+    "name": "levels_csv",
+    "rules": [
+     {
+      "type": "ALL",
+      "rules": [
+       {
+        "type": "ANY",
+        "rules": [],
+        "conditions": [
+         {
+          "operator": "IN",
+          "value": "0,1,2",
+          "property_": "level"
+         }
+        ]
+       }
+      ],
+      "conditions": []
+     }
+    ],
+    "feature_states": [
+     {
+      "feature": {
+       "id": 6,
+       "name": "banner_csv",
+       "type": "STANDARD"
+      },
+      "enabled": true,
+      "django_id": 30,
+      "feature_segment": {
+       "priority": 0
+      },
+      "featurestate_uuid": "e2123b67-7e26-42e9-a1a8-0b50acd86dc9",
+      "feature_state_value": "segment",
+      "multivariate_feature_state_values": []
+     }
+    ]
+   },
+   {
+    "id": 8,
+    "name": "levels_json",
+    "rules": [
+     {
+      "type": "ALL",
+      "rules": [
+       {
+        "type": "ANY",
+        "rules": [],
+        "conditions": [
+         {
+          "operator": "IN",
+          "value": "[1,2,3]",
+          "property_": "level"
+         }
+        ]
+       }
+      ],
+      "conditions": []
+     }
+    ],
+    "feature_states": [
+     {
+      "feature": {
+       "id": 7,
+       "name": "banner_json",
+       "type": "STANDARD"
+      },
+      "enabled": true,
+      "django_id": 32,
+      "feature_segment": {
+       "priority": 0
+      },
+      "featurestate_uuid": "01bfa0b4-2ec9-4494-936d-2de6294fb0cc",
+      "feature_state_value": "segment",
+      "multivariate_feature_state_values": []
+     }
+    ]
+   },
+   {
+    "id": 9,
+    "name": "levels_empty",
+    "rules": [
+     {
+      "type": "ALL",
+      "rules": [
+       {
+        "type": "ANY",
+        "rules": [],
+        "conditions": [
+         {
+          "operator": "IN",
+          "value": "",
+          "property_": "level"
+         }
+        ]
+       }
+      ],
+      "conditions": []
+     }
+    ],
+    "feature_states": [
+     {
+      "feature": {
+       "id": 8,
+       "name": "banner_empty",
+       "type": "STANDARD"
+      },
+      "enabled": true,
+      "django_id": 34,
+      "feature_segment": {
+       "priority": 0
+      },
+      "featurestate_uuid": "08fb72b1-ce63-49d7-9eb9-102959c21c2f",
+      "feature_state_value": "segment",
+      "multivariate_feature_state_values": []
+     }
+    ]
+   }
+  ],
+  "enable_realtime_updates": false,
+  "server_key_only_feature_ids": []
+ },
+ "feature_states": [
+  {
+   "feature": {
+    "id": 6,
+    "name": "banner_csv",
+    "type": "STANDARD"
+   },
+   "enabled": true,
+   "django_id": 29,
+   "feature_segment": null,
+   "featurestate_uuid": "3a3008fe-1de4-4881-87b3-a8fefdfa406a",
+   "feature_state_value": "default",
+   "multivariate_feature_state_values": []
+  },
+  {
+   "feature": {
+    "id": 7,
+    "name": "banner_json",
+    "type": "STANDARD"
+   },
+   "enabled": true,
+   "django_id": 31,
+   "feature_segment": null,
+   "featurestate_uuid": "a7d2014d-6238-42be-b1c2-724ffde45a5d",
+   "feature_state_value": "default",
+   "multivariate_feature_state_values": []
+  },
+  {
+   "feature": {
+    "id": 8,
+    "name": "banner_empty",
+    "type": "STANDARD"
+   },
+   "enabled": true,
+   "django_id": 33,
+   "feature_segment": null,
+   "featurestate_uuid": "fb474397-2f94-487e-9b95-e7e0673a24db",
+   "feature_state_value": "default",
+   "multivariate_feature_state_values": []
+  }
+ ],
+ "identity_overrides": [],
+ "name": "Check",
+ "allow_client_traits": true,
+ "updated_at": "2026-11-29T14:22:11.732961+00:00",
+ "hide_sensitive_data": false,
+ "hide_disabled_flags": null,
+ "use_identity_composite_key_for_hashing": true,
+ "use_identity_overrides_in_local_eval": true
+}
