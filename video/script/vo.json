@@ -1,7 +1,7 @@
 [
  {
   "id": "cold",
-  "text": "This is a Flagsmith feature flag, evaluated inside Postgres. No SDK. No network call. Just SQL."
+  "text": "What if your database could read your feature flags? This is a Flagsmith flag, evaluated inside Postgres. No SDK. No network call. Just SQL."
  },
  {
   "id": "title",
@@ -9,50 +9,50 @@
  },
  {
   "id": "problem",
-  "text": "Your app reads flags through Flagsmith's SDK. But so much of your product lives in the database: search ranking, row-level security, nightly jobs, reports. None of it can see your flags. And every flip goes live for everyone, with no review step."
+  "text": "Your app has Flagsmith's SDK. But half your product lives in the database: search ranking, row-level security, nightly jobs, reports. None of it can see your flags. And every flip goes live for everyone, with no review step."
  },
  {
   "id": "solution",
-  "text": "P G smith keeps a live replica of your Flagsmith environments inside Postgres, compiled into plain SQL. Flip a flag in Flagsmith... and Postgres has it in under a second. No extra service: the database syncs itself."
+  "text": "P G smith keeps a live copy of Flagsmith inside Postgres, compiled into plain SQL. Watch. Flip a flag in Flagsmith... and Postgres has it in under a second. No extra service. The database syncs itself."
  },
  {
   "id": "steps",
-  "text": "A Flagsmith experiment takes four steps. Let's run all four, from SQL."
+  "text": "A Flagsmith experiment has four steps: create a flag, choose the metrics, split the traffic, ship the winner. Let's run all four, from SQL."
  },
  {
   "id": "step1",
-  "text": "Step one: a multivariate flag. Search ranking: control, or boosted by thirty-day sales, split fifty-fifty. In Postgres, one function call picks the arm, and the same query ranks with it. Two users. Two rankings. One query."
+  "text": "Step one: a multivariate flag. Our demo is an online shop, with one question. Should search rank by text match alone, or boost what's actually selling? In Flagsmith, that's one flag with two variants, control and boosted, split fifty-fifty. The ranking is plain SQL. In Postgres, one function call picks each user's variant, and the same query ranks with it. Two users. Two rankings. One query."
  },
  {
   "id": "step2",
-  "text": "Step two: pick the metrics. Clicks and add to cart, with search latency as a guardrail, recorded straight from SQL."
+  "text": "Step two: decide what winning means. We track clicks and add to cart, with search latency as a guardrail. Each event is recorded straight from SQL."
  },
  {
   "id": "step3",
-  "text": "Step three: split the traffic. Postgres queues the exposures and ships them to Flagsmith. Bucketing matches the SDK exactly: ten thousand identities, zero mismatches. Simulated traffic, real statistics: boosted lifts clicks twenty-three percent, add to cart sixty-four. Latency stays flat."
+  "text": "Step three: split the traffic. Every time a shopper sees a ranking, Postgres ships that exposure to Flagsmith. Bucketing matches Flagsmith's SDK exactly: ten thousand identities, zero mismatches. Simulated traffic, real statistics: boosted lifts clicks twenty-three percent, and add to cart sixty-four. Latency stays flat."
  },
  {
   "id": "step4",
-  "text": "Step four: ship the winner. Complete the experiment in Flagsmith, roll out boosted to everyone, and the SQL never changes."
+  "text": "Step four: ship the winner. Boosted wins, so we complete the experiment in Flagsmith and roll it out to everyone, and the SQL never changes. Not one line."
  },
  {
   "id": "release",
-  "text": "A release is rarely one flag: ours also promotes a new checkout from staging. Flag Shift, a terraform plan for flags, runs both configurations over all hundred thousand users, and catches this: four thousand four hundred twenty-six enterprise accounts would lose their checkout."
+  "text": "Shipping one winner is easy. Real releases change many flags at once. Ours also promotes a new checkout from staging to production, and that's where things quietly break. So we built Flag Shift, terraform plan for feature flags. It runs today's configuration and the new one over all hundred thousand users, and catches this: four thousand four hundred twenty-six enterprise customers would have lost their enterprise checkout."
  },
  {
   "id": "twist",
-  "text": "And a twist: the same twenty-five percent rollout in staging and production picks different people. Only a quarter overlap."
+  "text": "And here's the surprise: the same twenty-five percent rollout in staging and production picks different people. Only a quarter overlap."
  },
  {
   "id": "apply",
-  "text": "Fix the order, and apply. Flagsmith updates, Postgres syncs, and a re-plan proves nothing else moved. And if Flagsmith goes down, Postgres keeps serving the last good configuration."
+  "text": "Fix the order and apply, through Flagsmith's own API. A re-plan proves nothing else moved. And if Flagsmith goes down? Your queries don't even notice."
  },
  {
   "id": "proof",
-  "text": "It passes all two hundred thirty of Flagsmith's engine tests, and matches the official engine on five thousand random configurations. And it's fast: a million users times fifty flags, in six seconds."
+  "text": "And it's exact. It passes all two hundred thirty of Flagsmith's engine tests, and matches the official engine on five thousand random configurations. And it's fast: a million users times fifty flags, in six seconds."
  },
  {
   "id": "outro",
-  "text": "P G smith. Pure SQL, for Supabase, R D S, and any Postgres. Flagsmith flags, where your data lives."
+  "text": "P G smith. Pure SQL, on Supabase, R D S, or any Postgres. Open source, like Flagsmith. Flagsmith flags... where your data lives."
  }
 ]

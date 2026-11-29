@@ -31,7 +31,7 @@ URL = "http://127.0.0.1:8091/v1/audio/speech"
 LINES = json.loads((HERE.parent / "script/vo.json").read_text())
 DESIGN_TEXT = ("I spent the last few weeks building something I'm really excited about. It lets your database "
                "read feature flags directly, and honestly, it changed how I ship.")
-SAY = {"Flagsmith": "Flag-smith", "Supabase": "Soopa-base"}
+SAY = {"Flagsmith": "Flag-smith", "Supabase": "Soopa-base", "function call picks the arm": "function call, picks the arm"}
 
 
 def arg(name, default=None):
@@ -74,6 +74,11 @@ def spoken(t):
 def main():
     global REF_TEXT
     ref = HERE.parent / "public/vo-ref" / f"{arg('--ref', 'male')}.wav"
+    if arg("--ref-voice"):  # a real voice from public/casting2/refs.json (clean clip for p085)
+        refs = {**json.loads((HERE.parent / "public/casting2/refs.json").read_text()),
+                **json.loads((HERE.parent / "public/casting4/refs.json").read_text())}
+        rv = refs[arg("--ref-voice")]
+        ref, REF_TEXT = pathlib.Path(rv["wav"]), rv["text"]
     if arg("--ref-line"):  # use a narration line (e.g. Breeze's upbeat take) as the reference: its pace carries over
         src = json.loads((HERE.parent / "src/data" / f"{arg('--ref-meta', 'vo')}.json").read_text())[arg("--ref-line")]
         ref, REF_TEXT = HERE.parent / "public" / src["file"], src["text"]
@@ -96,10 +101,11 @@ def main():
             for k in range(TAKES):
                 w, sr = speak(spoken(sent), ref_b64, seed=1000 + k)
                 s = judge.score(w, sr, sent)
-                key = (round(s["wer"], 3), -s["ovrl"])
+                sim = judge.similarity(w, sr, str(ref)) if arg("--ref-voice") else 0.0
+                key = (round(s["wer"], 3), -(sim + 0.15 * s["ovrl"]))
                 if top is None or key < top[0]:
                     top = (key, w, s)
-                if s["wer"] == 0 and s["ovrl"] > 3.4:
+                if s["wer"] == 0 and s["ovrl"] > 3.4 and not arg("--ref-voice"):
                     break
             log.append({"line": ln["id"], "sentence": sent, "wer": top[2]["wer"], "ovrl": round(top[2]["ovrl"], 2), "heard": top[2]["hyp"]})
             parts.append(top[1])

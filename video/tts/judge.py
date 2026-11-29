@@ -31,7 +31,36 @@ def transcribe(w, sr):
 
 
 def score(w, sr, text):
+    w = np.asarray(w, dtype=np.float32)
+    peak = float(np.abs(w).max()) if len(w) else 0.0
+    if peak > 0.999:                      # some clones overshoot full scale; DNSMOS rejects that
+        w = w * (0.98 / peak)
     hyp, w16 = transcribe(w, sr)
     wer = jiwer.wer(norm(text.replace("P G smith", "pgsmith")), norm(hyp)) if text.strip() else 0.0
     d = dnsmos.run(w16, 16000, return_df=False)
     return {"wer": wer, "ovrl": d["ovrl_mos"], "p808": d["p808_mos"], "hyp": hyp}
+
+
+# ---- speaker similarity (CAM++ speaker-verification embeddings, from the Ming checkpoint) ----
+_spk = None
+_ref_cache = {}
+
+
+def _embed(w16):
+    global _spk
+    import sys as _sys
+    if _spk is None:
+        _sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent / "ming-tts"))
+        from spkemb_extractor import SpkembExtractor
+        _spk = SpkembExtractor(str(pathlib.Path(__file__).resolve().parent / "models/Ming-3.0-tts-0.5b/campplus.onnx"))
+    e = _spk(torch.tensor(np.asarray(w16, dtype=np.float32))[None] * 32768)[0]
+    return e / e.norm()
+
+
+def similarity(w, sr, ref_path):
+    """cosine similarity of speaker embeddings: clone vs the original recording (1.0 = same voice)"""
+    if ref_path not in _ref_cache:
+        r, _ = librosa.load(ref_path, sr=16000, mono=True)
+        _ref_cache[ref_path] = _embed(r)
+    c = librosa.resample(np.asarray(w, dtype=np.float32), orig_sr=sr, target_sr=16000)
+    return float((_embed(c) * _ref_cache[ref_path]).sum())

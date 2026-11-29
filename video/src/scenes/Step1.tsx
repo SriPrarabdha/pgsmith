@@ -1,6 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import search from '../data/term/search.json';
+import ui from '../data/ui.json';
 import {Background} from '../components/Background';
 import {Browser} from '../components/Browser';
 import {Code} from '../components/Code';
@@ -29,6 +30,8 @@ $$;`;
 export const Step1: React.FC = () => {
   const f = useCurrentFrame();
   const codeAt = cue('step1', 'In Postgres') - 6;
+  // play the 8 s UI take slower when the narration over it is longer (never below 0.6x)
+  const RATE = Math.max(0.6, Math.min(1, ((ui.mv.seconds - 0.4) * FPS) / codeAt));
   const usersAt = cue('step1', 'Two users') - 10;
   const outA = t01(f, codeAt - 6, 10), outB = t01(f, usersAt - 6, 10);
   // the query that ran (term/search.json), re-wrapped to fit the panel
@@ -40,12 +43,18 @@ export const Step1: React.FC = () => {
       <StepBar active={0} />
       {f < codeAt + 4 && (
         <AbsoluteFill style={{alignItems: 'center', justifyContent: 'center', paddingTop: 110, paddingBottom: 30, opacity: 1 - outA}}>
-          <Browser take="mv" width={1340} from={0} startAt={0.4}
-            cams={[{f: 0, scale: 1, x: 0.5, y: 0.5}, {f: Math.round(3.6 * FPS), scale: 1, x: 0.5, y: 0.5},
-                   {f: Math.round(5.2 * FPS), scale: 1.55, x: 0.73, y: 0.72}]} />
-          <div style={{position: 'absolute', top: 104, left: 0, right: 0, display: 'flex', justifyContent: 'center', ...enter(f, cue('step1', 'split fifty'), 14)}}>
-            <Pill color={C.purple2} size={30}>control 50% · boosted 50%</Pill>
-          </div>
+          <Browser take="mv" width={1340} from={0} startAt={0.4} rate={RATE}
+            cams={[{f: 0, scale: 1, x: 0.5, y: 0.5}, {f: Math.round(3.6 * FPS / RATE), scale: 1, x: 0.5, y: 0.5},
+                   {f: Math.round(5.2 * FPS / RATE), scale: 1.55, x: 0.73, y: 0.72}]} />
+          {f < cue('step1', 'split fifty') - 4 ? (
+            <div style={{position: 'absolute', top: 104, left: 0, right: 0, display: 'flex', justifyContent: 'center', ...enter(f, cue('step1', 'Our demo'), 14)}}>
+              <Pill color={C.amber} size={28}>the question: rank by text match, or boost what&apos;s selling?</Pill>
+            </div>
+          ) : (
+            <div style={{position: 'absolute', top: 104, left: 0, right: 0, display: 'flex', justifyContent: 'center', ...enter(f, cue('step1', 'split fifty') - 4, 14)}}>
+              <Pill color={C.purple2} size={30}>search_ranking · control 50% · boosted 50%</Pill>
+            </div>
+          )}
         </AbsoluteFill>
       )}
       {f >= codeAt - 2 && f < usersAt + 4 && (
