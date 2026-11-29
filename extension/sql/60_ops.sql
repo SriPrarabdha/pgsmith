@@ -198,7 +198,15 @@ BEGIN
   ORDER BY (e.env_key = env) DESC LIMIT 1;
   IF ek IS NULL THEN RAISE EXCEPTION 'pgsmith: unknown environment %', env; END IF;
   PERFORM pg_advisory_xact_lock(hashtextextended('flagsmith:' || ek, 0));
-  SELECT max(s.snapshot_id) INTO latest FROM flagsmith.snapshot s WHERE s.env_key = ek AND s.kind = 'live';
+  -- serve what the source sent last: the newest load, which may be an earlier snapshot reused (a reverted
+  -- change), so not simply the highest snapshot id
+  SELECT l.snapshot_id INTO latest FROM flagsmith.load_log l
+  JOIN flagsmith.snapshot s ON s.snapshot_id = l.snapshot_id AND s.kind = 'live'
+  WHERE l.env_key = ek AND l.outcome IN ('loaded', 'reused', 'pinned') AND coalesce(l.source, '') NOT IN ('pin', 'unpin')
+  ORDER BY l.load_id DESC LIMIT 1;
+  IF latest IS NULL THEN
+    SELECT max(s.snapshot_id) INTO latest FROM flagsmith.snapshot s WHERE s.env_key = ek AND s.kind = 'live';
+  END IF;
   UPDATE flagsmith.environment e SET pinned = false, current_snapshot = coalesce(latest, e.current_snapshot)
   WHERE e.env_key = ek;
   PERFORM flagsmith._publish(ek);
