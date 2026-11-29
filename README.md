@@ -44,7 +44,8 @@
 </p>
 
 <p align="center">
-  <a href="https://youtu.be/dwxJUWwjV-E"><img alt="Watch the pgsmith demo on YouTube (2:45)" src="https://img.youtube.com/vi/dwxJUWwjV-E/maxresdefault.jpg" width="720"></a>
+  <a href="https://youtu.be/dwxJUWwjV-E"><img alt="Highlights of the pgsmith demo: a flag evaluated in psql, a flip in Flagsmith reaching Postgres in 0.76 s, the experiment result in Flagsmith, FlagShift catching 4,426 enterprise accounts, and the proof numbers. Click for the full video on YouTube." src="assets/demo-highlights.gif" width="720"></a><br>
+  <sub>Highlights from the demo. Click for the full 2:45 video with sound on YouTube.</sub>
 </p>
 
 ---
