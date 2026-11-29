@@ -8,10 +8,12 @@
 <h3 align="center">Flagsmith feature flags, evaluated inside Postgres.</h3>
 
 <p align="center">
+  <b>A complete Flagsmith engine that runs where your data lives.</b><br>
   The same answers as Flagsmith's own engine · compiled to SQL the planner inlines · keeps itself in sync
 </p>
 
 <p align="center">
+  <a href="https://github.com/SriPrarabdha/pgsmith/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/SriPrarabdha/pgsmith/actions/workflows/ci.yml/badge.svg?branch=main"></a>
   <img alt="Flagsmith engine tests: 230/230" src="https://img.shields.io/badge/Flagsmith%20engine%20tests-230%2F230-8B5CF6">
   <img alt="Live parity: 0 mismatches" src="https://img.shields.io/badge/live%20parity-0%20mismatches-2ea44f">
   <img alt="PostgreSQL 14 to 18" src="https://img.shields.io/badge/PostgreSQL-14%E2%80%9318-336791?logo=postgresql&logoColor=white">
@@ -21,11 +23,17 @@
 
 <p align="center">
   <a href="#quickstart">Quickstart</a> ·
+  <a href="examples/">Examples</a> ·
   <a href="docs/README.md">Docs</a> ·
   <a href="docs/flagshift.md">FlagShift</a> ·
   <a href="docs/how-it-works.md">How it works</a> ·
   <a href="bench/RESULTS.md">Benchmarks</a> ·
   <a href="SECURITY.md">Security</a>
+</p>
+
+<p align="center">
+  <a href="demos/pgsmith-launch.mp4"><img alt="Watch the demo: a multivariate experiment run end to end inside Postgres, and FlagShift catching a bad release" src="assets/demo-video.jpg" width="720"></a><br>
+  <a href="demos/pgsmith-launch.mp4"><b>▶ Watch the 3-minute demo</b></a> (captioned; the experiment's traffic is simulated)
 </p>
 
 ---
@@ -66,6 +74,18 @@ Language Extension and on any **PostgreSQL 14–18** as a plain extension.
   Experimentation in the SDK's format.
 - **Provably the same answers.** It passes Flagsmith's own engine test suite, and it agrees with the official engine
   on thousands of random configurations and with your live Flagsmith on your real users.
+
+## Why not just use the SDK?
+
+Keep using it in your application. pgsmith is for the places an SDK cannot reach:
+
+| Where | With an SDK | With pgsmith |
+|---|---|---|
+| Row-level security | a policy cannot call your application | `USING (checkout = (SELECT my_checkout()))` ([example](examples/01_rls_policy.sql)) |
+| Ranking and search | fetch the arm, pass it into SQL, and keep two code paths in step | the arm picks the `ORDER BY` in the same query ([demo](demos/search_ab/)) |
+| Backfills and batch jobs | 100,000 SDK calls from a script | one parallel `CREATE TABLE AS`, bucketed the same way ([example](examples/02_backfill_assignments.sql)) |
+| Analytics and reports | export flag state, then join it | join live flag state with your tables ([example](examples/03_analytics_by_flag.sql)) |
+| Reviewing a change | a diff of the configuration | who the change moves, over your real users ([FlagShift](docs/flagshift.md)) |
 
 ## Quickstart
 
@@ -146,9 +166,17 @@ correctness baseline. Details: [how it works](docs/how-it-works.md).
 | The official engine (flagsmith-flag-engine 11.1.2) on random configurations | **5,000** configurations, both tiers, **0** differences |
 | The official SDK's mapper, for in-database sync | **10,000** documents (half deliberately broken), **0** differences |
 | A live self-hosted Flagsmith 2.295.2, through the official SDK | **10,000** identities × every flag, **0** mismatches |
+| Counterexamples fuzzing found, kept as engine-test-data cases ([tests/regressions](tests/regressions/)) | **7** cases, official engine and both tiers |
+| The [examples](examples/), against the official SDK's local evaluation | every flag of 303 users, identity overrides included, **0** differences |
 
-CI runs the suite on PostgreSQL 14, 15, 16, 17 and 18, on Supabase's image through pg_tle, and in a non-C-locale
-database. Run your own live check with `pgsmith parity`.
+CI runs all of it on PostgreSQL 14, 15, 16, 17 and 18 and on Supabase's image through pg_tle, in a non-C locale.
+`make proof` reruns the table in one command and prints a summary; `pgsmith parity` checks your own live
+Flagsmith against your own users.
+
+**What fuzzing found.** Fuzzing finds real bugs: three this week, each now fixed and pinned as a regression case. Python's `''.split(',')` is `['']`, but Postgres' `string_to_array('', ',')` is empty,
+so `IN ''` missed empty values on every version. `E'\v'` is a vertical tab in PostgreSQL 17 but the letter `v` before
+it, so `float('21\v')` failed on 14–16. `power(10::numeric, -n)` is inexact for large `n` before PostgreSQL 16,
+which changed `repr()` of tiny floats on 14 and 15.
 
 ## Performance
 
@@ -189,6 +217,7 @@ extension/sql/   the extension, in load order         tools/pgsmith/   pgsmith a
 extension/       build.py: plain, pg_tle, database.dev tests/           conformance, fuzzing, security, Supabase
 docs/            guides and reference                  bench/           benchmark profile, runners, results
 demos/           FlagShift and search A/B walkthroughs infra/           Flagsmith + Supabase Postgres (compose)
+examples/        RLS, backfill, analytics (CI-tested)  video/           the demo video's source (Remotion)
 action/          the FlagShift GitHub Action           scripts/         quickstart, reinstall, test matrix
 ```
 
