@@ -34,6 +34,13 @@
 <p align="center">
   <a href="demos/pgsmith-launch.mp4"><img alt="Watch the demo: a multivariate experiment run end to end inside Postgres, and FlagShift catching a bad release" src="assets/demo-video.jpg" width="720"></a><br>
   <a href="demos/pgsmith-launch.mp4"><b>▶ Watch the 3-minute demo</b></a> (captioned; the experiment's traffic is simulated)
+  &nbsp;·&nbsp; <a href="https://sriprarabdha.github.io/pgsmith-playground/"><b>Try it live in your browser</b></a>
+</p>
+
+<p align="center">
+  <b>Live playground:</b> real PostgreSQL runs in your browser tab with pgsmith installed. Run Flagsmith's own
+  230 engine tests, query flags for any user and plan a rollout over 10,000 users, with no install:
+  <a href="https://sriprarabdha.github.io/pgsmith-playground/">sriprarabdha.github.io/pgsmith-playground</a>
 </p>
 
 ---
@@ -121,9 +128,10 @@ Your numbers will differ: splits hash each environment's own key, which is the p
 
 | Where | Install |
 |---|---|
-| **Supabase**, **Amazon RDS / Aurora** | `psql "$DATABASE_URL" -f extension/dist/pgsmith--0.1.0.pgtle.sql` (pg_tle) |
-| **database.dev** | `dbdev publish` from `extension/dist/dbdev/`, then `select dbdev.install('<handle>@pgsmith')` |
-| **Any PostgreSQL 14–18** | `make install`, then `CREATE EXTENSION pgsmith;` |
+| **Supabase**, **Amazon RDS / Aurora** | `curl -sL https://github.com/SriPrarabdha/pgsmith/releases/download/v0.1.0/pgsmith--0.1.0.pgtle.sql \| psql "$DATABASE_URL"` (pg_tle) |
+| **Any PostgreSQL 14–18** | copy `pgsmith--0.1.0.sql` and `pgsmith.control` from the [release](https://github.com/SriPrarabdha/pgsmith/releases/tag/v0.1.0) into `$(pg_config --sharedir)/extension/` (or `make install` from a clone), then `CREATE EXTENSION pgsmith;` |
+| **database.dev** | `dbdev publish` from the release's `pgsmith-0.1.0-dbdev.tar.gz`, then `select dbdev.install('<handle>@pgsmith')` |
+| **From a clone** | `python3 extension/build.py` writes all of these to `extension/dist/` |
 
 Then keep it in sync, with the service or from inside the database:
 

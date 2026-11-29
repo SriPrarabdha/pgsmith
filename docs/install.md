@@ -3,7 +3,14 @@
 pgsmith is pure SQL and PL/pgSQL: no compiled code, so it installs wherever you can run SQL. The database must use
 UTF-8 (Flagsmith hashes UTF-8 bytes), and PostgreSQL must be 14 or later.
 
-Build the installers first (Python 3.10+, no dependencies):
+The installers are assets of each [release](https://github.com/SriPrarabdha/pgsmith/releases). On Supabase or RDS
+that makes the install one command:
+
+```bash
+curl -sL https://github.com/SriPrarabdha/pgsmith/releases/download/v0.1.0/pgsmith--0.1.0.pgtle.sql | psql "$DATABASE_URL"
+```
+
+From a clone, build them yourself (Python 3.12, no dependencies; the Unicode tables come from the Python you run):
 
 ```bash
 python3 extension/build.py        # writes extension/dist/
