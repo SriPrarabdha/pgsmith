@@ -30,7 +30,8 @@ def context(condition: dict, traits: dict, identifier: str = "user_1", segment: 
     return ctx
 
 
-# name: (given, when, then, context, upstream)
+# name: (given, when, then, context, upstream). Upstream cases are proposed for engine-test-data; the others pin
+# Python's number formatting and whitespace rules, which pgsmith follows but other languages legitimately differ on.
 CASES = {
     "test_in_condition_integer_zero_trait__should_match": (
         'A segment with IN condition using comma-separated values "0,1,2"',
@@ -50,46 +51,46 @@ CASES = {
         "The context should be considered part of the segment: JSON numbers compare as their string form",
         context({"operator": "IN", "property": "level", "value": "[1,2,3]"}, {"level": "2"}, "level_two", "levels"),
         True),
-    "test_in_condition_json_array_float__should_match_shortest_repr": (
+    "test_in_condition_json_array_float_shortest_repr__should_match": (
         'A segment with IN condition using JSON array format with a float "[1.9237469644761165e-215]"',
         'An evaluation context with an identity whose trait is the float\'s shortest round-trip form, as a string',
         "The context should be considered part of the segment",
         context({"operator": "IN", "property": "t", "value": "[1.9237469644761165e-215]"},
                 {"t": "1.9237469644761165e-215"}),
-        True),
-    "test_in_condition_json_array_float__should_not_match_longer_repr": (
+        False),
+    "test_in_condition_json_array_float_other_repr__should_not_match": (
         'A segment with IN condition using JSON array format with a float "[1.9237469644761165e-215]"',
         "An evaluation context with an identity whose trait is another spelling of the same float, as a string",
         "The context should not be considered part of the segment: values compare as strings",
         context({"operator": "IN", "property": "t", "value": "[1.9237469644761165e-215]"},
                 {"t": "1.9237469644761164e-215"}),
-        True),
-    "test_in_condition_empty_string__should_match_empty_trait": (
+        False),
+    "test_in_condition_empty_string_empty_trait__should_match": (
         'A segment with IN condition whose value is the empty string ""',
         'An evaluation context with an identity that has t = "" (empty string)',
         'The context should be considered part of the segment: "".split(",") is [""]',
         context({"operator": "IN", "property": "t", "value": ""}, {"t": ""}),
         True),
-    "test_in_condition_empty_string__should_not_match_other_value": (
+    "test_in_condition_empty_string_other_trait__should_not_match": (
         'A segment with IN condition whose value is the empty string ""',
         'An evaluation context with an identity that has t = "a"',
         "The context should not be considered part of the segment",
         context({"operator": "IN", "property": "t", "value": ""}, {"t": "a"}),
         True),
-    "test_not_in_condition_empty_string__should_not_match_empty_trait": (
+    "test_not_in_condition_empty_string_empty_trait__should_not_match": (
         'A segment with NOT_IN condition whose value is the empty string ""',
         'An evaluation context with an identity that has t = "" (empty string)',
         "The context should not be considered part of the segment",
         context({"operator": "NOT_IN", "property": "t", "value": ""}, {"t": ""}),
         True),
-    "test_greater_than_inclusive_condition_trailing_vertical_tab__should_match": (
+    "test_greater_than_inclusive_integer__vertical_tab_condition__should_match": (
         'A segment with GREATER_THAN_INCLUSIVE condition whose value "21\\u000b" ends in a vertical tab',
         "An evaluation context with an identity that has age = 21 (integer)",
         "The context should be considered part of the segment: whitespace around a number is ignored",
         context({"operator": "GREATER_THAN_INCLUSIVE", "property": "age", "value": "21\u000b"}, {"age": 21}),
-        True),
+        False),
     # JSONPath over the context's own features: Python resolves it; not a documented feature, so pgsmith-only
-    "test_in_condition_empty_string__should_match_empty_feature_value": (
+    "test_in_condition_empty_string_feature_value__should_match": (
         'A segment with IN condition on "$.features.basic.value" whose value is the empty string ""',
         'An evaluation context whose feature "basic" has the value "" (empty string)',
         "The context should be considered part of the segment",
@@ -112,6 +113,7 @@ def main() -> None:
         old.unlink()
     for name, (given, when, then, ctx, _) in CASES.items():
         (HERE / f"{name}.jsonc").write_text(render(name, given, when, then, ctx))
+    (HERE / "upstream.txt").write_text("".join(f"{n}.jsonc\n" for n, c in CASES.items() if c[4]))
     print(f"wrote {len(CASES)} cases with flagsmith-flag-engine {version('flagsmith-flag-engine')}")
 
 

@@ -46,11 +46,17 @@ v3.12.1, the version its tests pin. The CI job "Flagsmith engines agree?" reruns
 ## 2. New engine-test-data cases
 
 No version of engine-test-data covers the conditions above, which is why the Node SDK passes its suite while
-disagreeing with the API. [tests/regressions](../tests/regressions/) holds nine cases ready to contribute: the three
-above, plus the edge cases pgsmith's fuzzing found in its own engine (empty-string `IN`/`NOT_IN`, whitespace around
-numeric condition values, and float formatting in JSON `IN` lists). They follow engine-test-data's v3.13 conventions:
-`.jsonc`, `test_<operator>_condition_<scenario>__should_<outcome>` names, Given/When/Then comments, and results
-written by flagsmith-flag-engine 11.1.2.
+disagreeing with the API. Six cases in [tests/regressions](../tests/regressions/) ([upstream.txt](../tests/regressions/upstream.txt))
+are proposed for engine-test-data:
+
+- `IN` on an integer `0`
+- `IN` on a JSON list of numbers, with an integer trait and with a string trait
+- `IN ""` against an empty trait and against another value
+- `NOT_IN ""` against an empty trait
+
+They follow engine-test-data's v3.13 conventions: `.jsonc`, `test_<operator>_condition_<scenario>__should_<outcome>`
+names, Given/When/Then comments, and results written by flagsmith-flag-engine 11.1.2. Four of the six fail on the
+Node SDK.
 
 ## 3. A Postgres dialect for flagsmith-sql-flag-engine (next)
 

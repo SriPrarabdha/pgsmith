@@ -212,9 +212,9 @@ Re-implementing Flagsmith's engine meant checking it closely, and some of what t
 - **Flagsmith's engines disagree.** The Node SDK (9.5.0, local evaluation) and the Python engine behind Flagsmith's
   API put different users in a segment for `IN` conditions on integer `0`, on a JSON list of numbers, and on an
   empty string. A CI job reruns the comparison on every push ([tests/engines](tests/engines/cross_engine.py)).
-- **Nine new engine-test-data cases**, ready to contribute, in its own format ([tests/regressions](tests/regressions/)).
-  No version of engine-test-data covers these conditions, which is how the Node SDK passes the suite while disagreeing
-  with the API.
+- **Six new engine-test-data cases**, in its own format ([tests/regressions](tests/regressions/)). No version of
+  engine-test-data covers these conditions, which is how the Node SDK passes the suite while disagreeing with the
+  API.
 
 ## Related projects
 

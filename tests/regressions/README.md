@@ -11,16 +11,17 @@ the Node SDK's engine ([tests/engines](../engines/cross_engine.py)).
 
 | Case | Found by | pgsmith before the fix | Node SDK 9.5.0 |
 |---|---|---|---|
-| `in_condition_empty_string__should_match_empty_trait` | fuzzing (CI, Supabase job) | no match: `string_to_array('', ',')` is `{}` | no match |
-| `not_in_condition_empty_string__should_not_match_empty_trait` | fuzzing | matched | agrees |
-| `in_condition_empty_string__should_not_match_other_value` | reduction | agrees | agrees |
-| `in_condition_empty_string__should_match_empty_feature_value` | fuzzing | no match | no match |
-| `greater_than_inclusive_condition_trailing_vertical_tab__should_match` | fuzzing (CI, PG 14–16) | no match: `E'\v'` is `v` before PG 17 | agrees |
-| `in_condition_json_array_float__should_match_shortest_repr` | fuzzing (CI, PG 14–15) | no match: inexact `power()` before PG 16 | no match |
-| `in_condition_json_array_float__should_not_match_longer_repr` | reduction | agrees | agrees |
-| `in_condition_integer_zero_trait__should_match` | comparing engines | agrees | **no match** |
-| `in_condition_json_array_of_numbers__should_match` | comparing engines | agrees | **no match** |
-| `in_condition_json_array_of_numbers_string_trait__should_match` | comparing engines | agrees | **no match** |
+| `in_condition_integer_zero_trait__should_match` ⬆ | comparing engines | agrees | **no match** |
+| `in_condition_json_array_of_numbers__should_match` ⬆ | comparing engines | agrees | **no match** |
+| `in_condition_json_array_of_numbers_string_trait__should_match` ⬆ | comparing engines | agrees | **no match** |
+| `in_condition_empty_string_empty_trait__should_match` ⬆ | fuzzing (CI, Supabase job) | no match: `string_to_array('', ',')` is `{}` | **no match** |
+| `in_condition_empty_string_other_trait__should_not_match` ⬆ | reduction | agrees | agrees |
+| `not_in_condition_empty_string_empty_trait__should_not_match` ⬆ | fuzzing | matched | agrees |
+| `in_condition_empty_string_feature_value__should_match` | fuzzing | no match | no match |
+| `greater_than_inclusive_integer__vertical_tab_condition__should_match` | fuzzing (CI, PG 14–16) | no match: `E'\v'` is `v` before PG 17 | agrees |
+| `in_condition_json_array_float_shortest_repr__should_match` | fuzzing (CI, PG 14–15) | no match: inexact `power()` before PG 16 | no match |
+| `in_condition_json_array_float_other_repr__should_not_match` | reduction | agrees | agrees |
 
-All but `..._empty_feature_value` (JSONPath into the context's own features, which is undocumented) are proposed for
-engine-test-data: see [docs/upstream.md](../../docs/upstream.md).
+⬆ Proposed for engine-test-data ([upstream.txt](upstream.txt); see [docs/upstream.md](../../docs/upstream.md)). The
+others pin details pgsmith matches but engine-test-data need not specify: JSONPath into the context's own features,
+and Python's whitespace and float-formatting rules, which other languages legitimately differ on.
