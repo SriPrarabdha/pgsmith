@@ -44,6 +44,10 @@
   <a href="https://sriprarabdha.github.io/pgsmith-playground/">sriprarabdha.github.io/pgsmith-playground</a>
 </p>
 
+<p align="center">
+  <a href="https://sriprarabdha.github.io/pgsmith-playground/#/tests"><img alt="The playground's Tests page: Flagsmith's 230 engine tests pass on both tiers; Break pgsmith turns 74 cases red on each tier; Repair turns them green again" src="assets/playground-tests.gif" width="720"></a>
+</p>
+
 ---
 
 ```sql
@@ -66,6 +70,19 @@ pgsmith keeps a read-only replica of your [Flagsmith](https://github.com/Flagsmi
 evaluates flags there: segments, every operator, percentage splits, multivariate variants, segment and identity
 overrides, and flag dependencies. It is pure SQL, so it installs on **Supabase** and **Amazon RDS** as a Trusted
 Language Extension and on any **PostgreSQL 14–18** as a plain extension.
+
+## Try it in two minutes
+
+1. Open the playground's [Tests page](https://sriprarabdha.github.io/pgsmith-playground/#/tests) and press **Run the 230 cases**. Your browser downloads Flagsmith's
+   engine-test-data from Flagsmith's repository and evaluates every case on both tiers in PostgreSQL, running in
+   the page. Then press **Break pgsmith**: it replaces one hashing function and 74 cases fail on each tier. **Repair**
+   puts it back.
+2. On the same page, press **Compare with Flagsmith's own engine**. It installs `flagsmith-flag-engine` from PyPI
+   into Pyodide and checks it against pgsmith on 300 inputs made up on the spot.
+3. In the [SQL console](https://sriprarabdha.github.io/pgsmith-playground/#/sql), run the examples *Row-level security gated by a flag* and *EXPLAIN a flag check
+   over 10,000 users*, or write your own SQL.
+4. Watch the [3-minute video](demos/pgsmith-launch.mp4) for the whole stack: Flagsmith, Supabase, an experiment, and
+   FlagShift catching a bad release. Run that stack yourself with [`make quickstart`](#quickstart).
 
 ## Why
 
