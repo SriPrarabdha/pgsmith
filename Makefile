@@ -2,7 +2,7 @@
 PY ?= .venv/bin/python
 PGSMITH_DSN ?= postgresql://postgres:pgfs@127.0.0.1:55417/pgfs
 
-.PHONY: quickstart build install venv db test fuzz test-remote matrix bench bench-stretch audit up seed sync parity demo-flagshift demo-search clean
+.PHONY: quickstart build install venv db test proof fuzz test-remote matrix bench bench-stretch audit up seed sync parity demo-flagshift demo-search clean
 
 quickstart:                  ## from a fresh clone: Flagsmith + Supabase Postgres + pgsmith + demo data, synced
 	scripts/quickstart.sh
@@ -22,6 +22,9 @@ db:                          ## a disposable Postgres 17 with the extension (por
 
 test: build                  ## conformance corpus (both tiers), properties, security, mapper, queue, tools
 	PGSMITH_DSN=$(PGSMITH_DSN) $(PY) -m pytest tests/conformance tests/sql tests/tools -p no:warnings
+
+proof: build                 ## engine-test-data, fuzzing, mapper, security and live parity: one summary
+	PGSMITH_DSN=$(PGSMITH_DSN) $(PY) scripts/proof.py
 
 test-remote: build           ## in-database sync, events and database.dev install on the compose stack (make up seed)
 	scripts/reinstall_appdb && $(PY) -m pytest tests/remote -p no:warnings
