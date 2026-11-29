@@ -152,6 +152,30 @@ def test_pin_and_unpin(cur, env_key):
     assert cur.fetchone()[0] == 3
 
 
+def test_unpin_serves_a_reverted_configuration(cur, env_key):
+    # Flagsmith sends A, then B, then A again: the third load reuses snapshot A. After a pin and an unpin
+    # the environment must serve A, what Flagsmith sends now, not B, the highest snapshot id.
+    a = load(cur, ctx_with(env_key, True))
+    b = load(cur, ctx_with(env_key, False))
+    assert load(cur, ctx_with(env_key, True)) == a
+    cur.execute("SELECT flagsmith.pin(%s, %s)", (env_key, b))
+    cur.execute("SELECT flagsmith.unpin(%s)", (env_key,))
+    assert cur.fetchone()[0] == a
+    cur.execute("SELECT count(*) FILTER (WHERE enabled) FROM flagsmith.get_flags('u', '{}', %s)", (env_key,))
+    assert cur.fetchone()[0] == 20
+
+
+def test_unpin_serves_a_revert_that_arrived_while_pinned(cur, env_key):
+    a = load(cur, ctx_with(env_key, True))
+    b = load(cur, ctx_with(env_key, False))
+    cur.execute("SELECT flagsmith.pin(%s, %s)", (env_key, b))
+    assert load(cur, ctx_with(env_key, True)) == a  # Flagsmith went back to A while pinned
+    cur.execute("SELECT snapshot_id FROM flagsmith.environments() WHERE env_key = %s", (env_key,))
+    assert cur.fetchone()[0] == b  # still serving the pinned snapshot
+    cur.execute("SELECT flagsmith.unpin(%s)", (env_key,))
+    assert cur.fetchone()[0] == a
+
+
 def test_reject_policy_keeps_previous_snapshot(cur, env_key):
     good = load(cur, ctx_with(env_key, True))
     bad = ctx_with(env_key, False)

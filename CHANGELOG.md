@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- `flagsmith.unpin()` now serves the configuration the source sent last. When Flagsmith went back to an earlier
+  configuration (the load reused an older snapshot), unpin served the highest snapshot id instead, which was the
+  change that had been reverted. A revert that arrives while pinned is now recorded too. Found with the
+  [playground](https://sriprarabdha.github.io/pgsmith-playground/)'s SQL examples.
+
 ## 0.1.0 (2026-11-29)
 
 The first release.

@@ -399,6 +399,13 @@ BEGIN
         PERFORM flagsmith._publish(ek);
         INSERT INTO flagsmith.load_log (env_key, snapshot_id, source, source_rev, outcome)
         VALUES (ek, existing, source, source_rev, 'reused');
+      ELSIF env.pinned AND existing IS DISTINCT FROM (
+          SELECT l.snapshot_id FROM flagsmith.load_log l
+          WHERE l.env_key = ek AND l.outcome IN ('loaded', 'reused', 'pinned') AND coalesce(l.source, '') NOT IN ('pin', 'unpin')
+          ORDER BY l.load_id DESC LIMIT 1) THEN
+        -- pinned, and the source went back to an earlier configuration: record it, so unpin() serves it
+        INSERT INTO flagsmith.load_log (env_key, snapshot_id, source, source_rev, outcome, detail)
+        VALUES (ek, existing, source, source_rev, 'pinned', 'environment is pinned; snapshot loaded but not served');
       ELSE
         -- an unchanged poll is not a load: record when it happened, not a log row
         UPDATE flagsmith.environment e SET last_checked_at = clock_timestamp() WHERE e.env_key = ek;
