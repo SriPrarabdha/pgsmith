@@ -7,6 +7,7 @@
   pgsmith install [--tle]                      install the extension into a database
   pgsmith health                               flagsmith.health() as a table
   pgsmith doctor  [--env ENV]                  check the setup, Flagsmith settings included; exit 1 on failure
+  pgsmith load    FILE...                      load environment documents (flagsmith get -e environment)
 
 Configuration comes from flags or the environment: PGSMITH_DSN, FLAGSMITH_API_URL,
 FLAGSMITH_SERVER_KEYS (comma-separated server-side environment keys),
@@ -87,6 +88,12 @@ def main(argv: list[str] | None = None) -> int:
     s.add_argument("--env", help="one environment (key, alias or name); default: all")
     s.add_argument("--stale-after", default="5 minutes", help="when a sync counts as stale (default: 5 minutes)")
 
+    s = sub.add_parser("load", help="load environment documents from files, e.g. from the official Flagsmith CLI "
+                                    "(flagsmith get -e environment)")
+    s.add_argument("--dsn", default=os.environ.get("PGSMITH_DSN"))
+    s.add_argument("--source", default="file", help="recorded as the snapshot's source (default: file)")
+    s.add_argument("files", nargs="+", help="environment document JSON files; - reads standard input")
+
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.DEBUG if a.verbose else logging.INFO,
                         format="%(asctime)s %(levelname)s %(name)s %(message)s")
@@ -134,7 +141,25 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if a.cmd == "doctor":
         return _doctor(a.dsn, a.env, a.stale_after)
+    if a.cmd == "load":
+        return _load_files(a.dsn, a.files, a.source)
     return 2
+
+
+def _load_files(dsn: str, files: list[str], source: str) -> int:
+    """Load environment documents (the /environment-document/ body, as `flagsmith get -e environment` writes it)."""
+    import psycopg
+
+    from .sync import load_document
+    with psycopg.connect(dsn, autocommit=True) as conn:
+        for f in files:
+            doc = json.load(sys.stdin) if f == "-" else json.loads(pathlib.Path(f).read_text())
+            if not isinstance(doc, dict) or "api_key" not in doc or "feature_states" not in doc:
+                sys.exit(f"{f}: not an environment document (with the Flagsmith CLI: flagsmith get -e environment)")
+            sid, outcome = load_document(conn, doc, source=source)
+            print(json.dumps({"file": f, "environment": doc.get("name"), "env_key": doc["api_key"],
+                              "snapshot_id": sid, "outcome": outcome}))
+    return 0
 
 
 def _doctor(dsn: str, env: str | None, stale_after: str) -> int:

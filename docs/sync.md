@@ -66,6 +66,18 @@ as it reads them, and `sync_status()` names the roles that can read pg_net's tab
 
 `flagsmith.unschedule_sync()` stops the job; `flagsmith.remove_remote_source(name)` removes a source.
 
+## From a file, or the official Flagsmith CLI
+
+For a database that cannot reach Flagsmith (air-gapped, or loaded from a CI artifact), export the document with the
+official [Flagsmith CLI](https://github.com/Flagsmith/flagsmith-cli) and load the file:
+
+```bash
+npx flagsmith-cli get "$FLAGSMITH_SERVER_KEY" -e environment -a https://flagsmith.example.com/api/v1/ -o production.json
+pgsmith load production.json      # one transaction; loading an unchanged document again changes nothing
+```
+
+`pgsmith load -` reads standard input. Each load records the document's settings for `pgsmith doctor`.
+
 ## Loading a context yourself
 
 Anything that produces Flagsmith's `EvaluationContext` JSON can load it:

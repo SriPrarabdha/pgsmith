@@ -91,7 +91,7 @@ BEGIN
       status := 'warn';
       detail := 'Flagsmith leaves identity overrides out of this environment''s document, so pgsmith, like the SDKs '
                 'in local evaluation, never applies them; Flagsmith''s API does';
-      fix := 'Flagsmith > Environment settings > turn on "Use identity overrides in local evaluation"';
+      fix := 'Flagsmith > Environment Settings > SDK Settings > turn on "Use identity overrides in local evaluation"';
     ELSE
       status := 'ok'; fix := NULL;
       detail := format('%s identity overrides served, as in Flagsmith', n_io);
