@@ -116,6 +116,28 @@ Keep using it in your application. pgsmith is for the places an SDK cannot reach
 | Analytics and reports | export flag state, then join it | join live flag state with your tables ([example](examples/03_analytics_by_flag.sql)) |
 | Reviewing a change | a diff of the configuration | who the change moves, over your real users ([FlagShift](docs/flagshift.md)) |
 
+## How pgsmith uses Flagsmith
+
+Flagsmith stays the source of truth. You manage flags, segments and experiments in Flagsmith as usual, and pgsmith
+makes them usable inside Postgres.
+
+- **Configuration.** pgsmith reads Flagsmith's environment document (`GET /api/v1/environment-document/` with a
+  server-side key). It gets there through a sync service that follows Flagsmith's webhooks, through pg_cron from
+  inside Supabase, or from a file written by the official Flagsmith CLI (`flagsmith get -e environment`).
+- **Evaluation.** pgsmith implements the rules of Flagsmith's engine (`flagsmith-flag-engine` 11.1.2): segments, every
+  operator, percentage splits, multivariate variants, identity overrides and flag dependencies. It is checked
+  against Flagsmith's [engine-test-data](https://github.com/Flagsmith/engine-test-data) and the official engine, and,
+  user by user, against a running Flagsmith's `/identities/` API ([Proof](#proof)).
+- **Experimentation.** `flagsmith.track_exposure()` and `track_event()` record who saw which variant and what they
+  did. pgsmith delivers both to Flagsmith Experimentation in the format the SDKs use. The
+  [search A/B demo](demos/search_ab/) runs the hackathon's four steps from SQL: a multivariate flag, a metric, a
+  traffic split and shipping the winner. Its traffic is simulated.
+- **Changes.** [FlagShift](docs/flagshift.md) plans a flag change over your users, then `flagshift apply` writes it
+  through Flagsmith's Admin API.
+- **Settings.** `pgsmith doctor` reads the environment's own Flagsmith settings ("Use identity overrides in local
+  evaluation", "Use consistent hashing") and says when they change pgsmith's answers.
+- **Self-hosted.** `make quickstart` runs open-source Flagsmith in Docker next to Supabase Postgres.
+
 ## Quickstart
 
 In a clone of this repository, with Docker:
