@@ -6,6 +6,8 @@ each can be reproduced with one command.
 
 ## 1. The Node SDK and the Python engine disagree on `IN`
 
+Reported as [Flagsmith/flagsmith-nodejs-client#335](https://github.com/Flagsmith/flagsmith-nodejs-client/issues/335).
+
 Flagsmith's API and the Python SDK evaluate with the Python engine (flagsmith-flag-engine). The Node SDK
 (`@flagsmith/nodejs` 9.5.0, the latest; local evaluation) has its own engine, and for these segment conditions it
 disagrees:
@@ -17,7 +19,9 @@ disagrees:
 | `t IN ""` | `t = ""` | match | no match |
 
 So a Node service in local evaluation puts these users in a different segment than Flagsmith's API and the
-dashboard's identity view do. Integer zero is an ordinary trait value (`orders = 0`, `tier = 0`).
+dashboard's identity view do. This was checked against a live self-hosted Flagsmith 2.295.2: its API (remote
+evaluation) and the Python SDK (local evaluation) serve the segment's value, and the Node SDK serves the default
+([repro](../tests/engines/repro/)). Integer zero is an ordinary trait value (`orders = 0`, `tier = 0`).
 
 The cause is in `evaluateIn` (`flagsmith-engine/segments/models.ts`):
 
@@ -44,6 +48,8 @@ The same run shows the Node SDK passing 227 of engine-test-data v3.13.2's 230 ca
 v3.12.1, the version its tests pin. The CI job "Flagsmith engines agree?" reruns the comparison on every push.
 
 ## 2. New engine-test-data cases
+
+Contributed as [Flagsmith/engine-test-data#67](https://github.com/Flagsmith/engine-test-data/pull/67).
 
 No version of engine-test-data covers the conditions above, which is why the Node SDK passes its suite while
 disagreeing with the API. Five cases in [tests/regressions](../tests/regressions/) ([upstream.txt](../tests/regressions/upstream.txt))

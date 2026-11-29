@@ -211,10 +211,13 @@ Re-implementing Flagsmith's engine meant checking it closely, and some of what t
 
 - **Flagsmith's engines disagree.** The Node SDK (9.5.0, local evaluation) and the Python engine behind Flagsmith's
   API put different users in a segment for `IN` conditions on integer `0`, on a JSON list of numbers, and on an
-  empty string. A CI job reruns the comparison on every push ([tests/engines](tests/engines/cross_engine.py)).
-- **Five new engine-test-data cases**, in its own format ([tests/regressions](tests/regressions/)). No version of
-  engine-test-data covers these conditions, which is how the Node SDK passes the suite while disagreeing with the
-  API.
+  empty string. This is confirmed against a live Flagsmith API and reported upstream:
+  [Flagsmith/flagsmith-nodejs-client#335](https://github.com/Flagsmith/flagsmith-nodejs-client/issues/335). A CI job
+  reruns the comparison on every push ([tests/engines](tests/engines/cross_engine.py)).
+- **Five new engine-test-data cases**, contributed upstream in
+  [Flagsmith/engine-test-data#67](https://github.com/Flagsmith/engine-test-data/pull/67) ([tests/regressions](tests/regressions/)).
+  No version of engine-test-data covers these conditions, which is how the Node SDK passes the suite while
+  disagreeing with the API.
 
 ## Related projects
 
