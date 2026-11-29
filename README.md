@@ -32,7 +32,6 @@
 </p>
 
 <p align="center">
-  <a href="https://youtu.be/dwxJUWwjV-E"><img alt="Watch the demo on YouTube: a multivariate experiment run end to end inside Postgres, and FlagShift catching a bad release" src="assets/demo-video.jpg" width="720"></a><br>
   <a href="https://youtu.be/dwxJUWwjV-E"><b>▶ Watch the demo on YouTube (2:45)</b></a> (captioned; the experiment's traffic is simulated; also as an <a href="demos/pgsmith-launch.mp4">mp4</a>)
   &nbsp;·&nbsp; <a href="https://sriprarabdha.github.io/pgsmith-playground/"><b>Try it live in your browser</b></a>
 </p>
@@ -45,7 +44,7 @@
 </p>
 
 <p align="center">
-  <a href="https://sriprarabdha.github.io/pgsmith-playground/#/tests"><img alt="The playground's Tests page: Flagsmith's 230 engine tests pass on both tiers; Break pgsmith turns 74 cases red on each tier; Repair turns them green again" src="assets/playground-tests.gif" width="720"></a>
+  <a href="https://youtu.be/dwxJUWwjV-E"><img alt="Watch the pgsmith demo on YouTube (2:45)" src="https://img.youtube.com/vi/dwxJUWwjV-E/maxresdefault.jpg" width="720"></a>
 </p>
 
 ---
