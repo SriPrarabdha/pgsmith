@@ -74,6 +74,10 @@ Language Extension and on any **PostgreSQL 14–18** as a plain extension.
   Experimentation in the SDK's format.
 - **Provably the same answers.** It passes Flagsmith's own engine test suite, and it agrees with the official engine
   on thousands of random configurations and with your live Flagsmith on your real users.
+- **A doctor for the whole setup.** `pgsmith doctor` checks the Flagsmith settings pgsmith depends on (identity
+  overrides in local evaluation, consistent hashing), as well as sync freshness and parity, and says how to fix each.
+- **It checks Flagsmith too.** Comparing Flagsmith's own engines found the Node SDK disagreeing with the API, now
+  [reported upstream](#giving-back-to-flagsmith) with new engine-test-data cases.
 
 ## Why not just use the SDK?
 
@@ -182,6 +186,21 @@ so `IN ''` missed empty values on every version. `E'\v'` is a vertical tab in Po
 it, so `float('21\v')` failed on 14–16. `power(10::numeric, -n)` is inexact for large `n` before PostgreSQL 16,
 which changed `repr()` of tiny floats on 14 and 15.
 
+## Giving back to Flagsmith
+
+Re-implementing Flagsmith's engine meant checking it closely, and some of what turned up matters to Flagsmith itself
+([details](docs/upstream.md)):
+
+- **Flagsmith's engines disagree.** The Node SDK (9.5.0, local evaluation) and the Python engine behind Flagsmith's
+  API put different users in a segment for `IN` conditions on integer `0`, on a JSON list of numbers, and on an
+  empty string. This is confirmed against a live Flagsmith API and reported upstream:
+  [Flagsmith/flagsmith-nodejs-client#335](https://github.com/Flagsmith/flagsmith-nodejs-client/issues/335). A CI job
+  reruns the comparison on every push ([tests/engines](tests/engines/cross_engine.py)).
+- **Five new engine-test-data cases**, contributed upstream in
+  [Flagsmith/engine-test-data#67](https://github.com/Flagsmith/engine-test-data/pull/67) ([tests/regressions](tests/regressions/)).
+  No version of engine-test-data covers these conditions, which is how the Node SDK passes the suite while
+  disagreeing with the API.
+
 ## Performance
 
 | Flagsmith's Edge Proxy benchmark profile (50 features, 15 segments, 750 overrides) | |
@@ -203,21 +222,6 @@ Full tables and scripts: [bench/RESULTS.md](bench/RESULTS.md), [bench/STRETCH.md
 - Configuration values never become code, and server-side keys stay in Vault.
 
 [SECURITY.md](SECURITY.md) has the threat model, the test behind each claim, and the decisions left to you.
-
-## Giving back to Flagsmith
-
-Re-implementing Flagsmith's engine meant checking it closely, and some of what turned up matters to Flagsmith itself
-([details](docs/upstream.md)):
-
-- **Flagsmith's engines disagree.** The Node SDK (9.5.0, local evaluation) and the Python engine behind Flagsmith's
-  API put different users in a segment for `IN` conditions on integer `0`, on a JSON list of numbers, and on an
-  empty string. This is confirmed against a live Flagsmith API and reported upstream:
-  [Flagsmith/flagsmith-nodejs-client#335](https://github.com/Flagsmith/flagsmith-nodejs-client/issues/335). A CI job
-  reruns the comparison on every push ([tests/engines](tests/engines/cross_engine.py)).
-- **Five new engine-test-data cases**, contributed upstream in
-  [Flagsmith/engine-test-data#67](https://github.com/Flagsmith/engine-test-data/pull/67) ([tests/regressions](tests/regressions/)).
-  No version of engine-test-data covers these conditions, which is how the Node SDK passes the suite while
-  disagreeing with the API.
 
 ## Related projects
 
