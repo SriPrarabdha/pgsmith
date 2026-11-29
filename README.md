@@ -75,10 +75,10 @@ Language Extension and on any **PostgreSQL 14–18** as a plain extension.
 
 1. Open the playground's [Tests page](https://sriprarabdha.github.io/pgsmith-playground/#/tests) and press **Run the 230 cases**. Your browser downloads Flagsmith's
    engine-test-data from Flagsmith's repository and evaluates every case on both tiers in PostgreSQL, running in
-   the page. Then press **Break pgsmith**: it replaces one hashing function and 74 cases fail on each tier. **Repair**
-   puts it back.
-2. On the same page, press **Compare with Flagsmith's own engine**. It installs `flagsmith-flag-engine` from PyPI
-   into Pyodide and checks it against pgsmith on 300 inputs made up on the spot.
+   the page. Then press **Break it and run the cases**: it replaces one hashing function and 74 cases fail on each
+   tier. **Repair it and run the cases** puts it back.
+2. On the same page, press **Make up 300 inputs and compare**. It installs Flagsmith's own engine,
+   `flagsmith-flag-engine`, from PyPI into Pyodide and checks pgsmith against it on inputs made up on the spot.
 3. In the [SQL console](https://sriprarabdha.github.io/pgsmith-playground/#/sql), run the examples *Row-level security gated by a flag* and *EXPLAIN a flag check
    over 10,000 users*, or write your own SQL.
 4. Watch the [3-minute video](demos/pgsmith-launch.mp4) for the whole stack: Flagsmith, Supabase, an experiment, and
