@@ -9,6 +9,9 @@
 #   docker compose -f infra/docker-compose.yml up -d flagsmith appdb
 #   python demos/seed_flagsmith.py          # creates the demo project, prints the keys
 #   FLAGSMITH_SERVER_KEYS=ser.xxx,ser.yyy docker compose -f infra/docker-compose.yml up -d sync
+#
+# Ports default to 8000 (Flagsmith), 55433 (appdb) and 8080 (sync); set FLAGSMITH_PORT, APPDB_PORT and
+# SYNC_PORT to change them.
 name: pgsmith
 
 x-flagsmith-env: &flagsmith-env
@@ -16,7 +19,7 @@ x-flagsmith-env: &flagsmith-env
   USE_POSTGRES_FOR_ANALYTICS: 'true'
   ENVIRONMENT: production
   DJANGO_ALLOWED_HOSTS: '*'
-  FLAGSMITH_DOMAIN: localhost:8000
+  FLAGSMITH_DOMAIN: localhost:${FLAGSMITH_PORT:-8000}
   DJANGO_SECRET_KEY: pg-flagsmith-local-dev-only
   WAREHOUSE_CREDENTIALS_SECRET: pg-flagsmith-local-dev-only
   ALLOW_REGISTRATION_WITHOUT_INVITE: 'true'
@@ -50,7 +53,7 @@ services:
     command: [serve]
     environment: *flagsmith-env
     ports:
-      - 127.0.0.1:8000:8000
+      - 127.0.0.1:${FLAGSMITH_PORT:-8000}:8000
     depends_on:
       flagsmith-migrate:
         condition: service_completed_successfully
@@ -60,7 +63,7 @@ services:
     environment:
       POSTGRES_PASSWORD: pgfs
     ports:
-      - 127.0.0.1:55433:5432
+      - 127.0.0.1:${APPDB_PORT:-55433}:5432
     volumes:
       - appdb-data:/var/lib/postgresql/data
       - ../extension/dist:/pgsmith:ro
@@ -83,7 +86,7 @@ services:
       FLAGSMITH_SERVER_KEYS: ${FLAGSMITH_SERVER_KEYS:-}
       FLAGSMITH_WEBHOOK_SECRET: ${FLAGSMITH_WEBHOOK_SECRET:-}
     ports:
-      - 127.0.0.1:8080:8080
+      - 127.0.0.1:${SYNC_PORT:-8080}:8080
     depends_on:
       appdb:
         condition: service_healthy

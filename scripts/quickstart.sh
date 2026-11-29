@@ -9,7 +9,8 @@
 # Postgres. Every step is idempotent: run it again at any time.
 #
 # Needs: docker with compose, Python 3.10+ (uv if available). Local development
-# credentials only; every port is bound to 127.0.0.1.
+# credentials only; every port is bound to 127.0.0.1. Ports in use? Set FLAGSMITH_PORT
+# (default 8000) and APPDB_PORT (default 55433).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -19,7 +20,8 @@ die()  { printf '\033[31merror:\033[0m %s\n' "$*" >&2; exit 1; }
 
 dock() { if docker info >/dev/null 2>&1; then "$@"; else sg docker -c "$(printf '%q ' "$@")"; fi; }
 COMPOSE=(docker compose -f infra/docker-compose.yml)
-APPDB=${APPDB:-postgresql://postgres:pgfs@127.0.0.1:55433/postgres}
+export FLAGSMITH_PORT=${FLAGSMITH_PORT:-8000} APPDB_PORT=${APPDB_PORT:-55433}
+APPDB=${APPDB:-postgresql://postgres:pgfs@127.0.0.1:$APPDB_PORT/postgres}
 PY=.venv/bin/python
 
 command -v docker >/dev/null || die "docker is not installed"
@@ -39,20 +41,20 @@ ok "extension/dist: plain extension, pg_tle installer, database.dev package"
 say "Start self-hosted Flagsmith and a Supabase Postgres"
 dock "${COMPOSE[@]}" up -d flagsmith appdb >/dev/null 2>&1 || dock "${COMPOSE[@]}" up -d flagsmith appdb
 for i in $(seq 1 120); do
-  [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8000/health || true)" = 200 ] && break
+  [ "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:$FLAGSMITH_PORT/health || true)" = 200 ] && break
   [ "$i" = 120 ] && die "Flagsmith did not become healthy (docker compose -f infra/docker-compose.yml logs flagsmith)"
   sleep 2
 done
-ok "Flagsmith on http://localhost:8000 (API, UI, experimentation)"
+ok "Flagsmith on http://localhost:$FLAGSMITH_PORT (API, UI, experimentation)"
 for i in $(seq 1 60); do
   "$PY" -c "import psycopg,sys; psycopg.connect(sys.argv[1], connect_timeout=2).close()" "$APPDB" 2>/dev/null && break
   [ "$i" = 60 ] && die "the Supabase Postgres did not start"
   sleep 2
 done
-ok "Supabase Postgres on 127.0.0.1:55433"
+ok "Supabase Postgres on 127.0.0.1:$APPDB_PORT"
 
 say "Seed the demo project in Flagsmith"
-if [ -f demos/.env ]; then ok "already seeded (demos/.env)"; else "$PY" demos/seed_flagsmith.py >/dev/null; ok "keys written to demos/.env"; fi
+if [ -f demos/.env ]; then ok "already seeded (demos/.env)"; else "$PY" demos/seed_flagsmith.py --api "http://localhost:$FLAGSMITH_PORT/api/v1/" >/dev/null; ok "keys written to demos/.env"; fi
 set -a; . demos/.env; set +a
 
 say "Install pgsmith (pg_tle, as on Supabase) and load demo data"
@@ -86,7 +88,7 @@ cat <<EOF
   Next:
     psql "$APPDB"                                   # flagsmith.flags(), flag(), variant(), health() ...
     PGSMITH_DSN=$APPDB .venv/bin/flagshift plan --env production --promote-from staging --population app.users
-    open http://localhost:8000                      # Flagsmith UI (login: see FLAGSMITH_ADMIN_* in demos/seed_flagsmith.py)
+    open http://localhost:$FLAGSMITH_PORT                      # Flagsmith UI (login: see FLAGSMITH_ADMIN_* in demos/seed_flagsmith.py)
     docs/README.md                                  # everything else
 
 EOF
