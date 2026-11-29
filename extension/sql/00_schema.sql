@@ -84,6 +84,7 @@ CREATE TABLE flagsmith.environment (
   gc_grace           interval NOT NULL DEFAULT '10 minutes',
   max_compiled_bytes int NOT NULL DEFAULT 4000000,
   last_checked_at    timestamptz,                   -- last sync that found the configuration unchanged
+  doc_settings       jsonb,                         -- the last environment document's settings, for doctor()
   created_at         timestamptz NOT NULL DEFAULT now()
 );
 CREATE UNIQUE INDEX environment_one_default ON flagsmith.environment ((true)) WHERE is_default;

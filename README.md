@@ -134,6 +134,10 @@ select flagsmith.add_remote_source('production', 'https://flagsmith.example.com/
 select flagsmith.schedule_sync('30 seconds');
 ```
 
+Then check the whole setup with `pgsmith doctor`, Flagsmith's own settings included. It catches identity overrides
+left out of the environment document, and percentage splits that Flagsmith's API hashes differently from the SDKs, and
+it says how to fix each ([doctor](docs/operations.md#doctor)).
+
 Step by step: [install](docs/install.md) · [sync](docs/sync.md) · [SQL reference and roles](docs/sql-reference.md) ·
 [experiments](docs/experiments.md) · [operations](docs/operations.md).
 

@@ -147,7 +147,8 @@ EXPECTED_DEFINER_GRANTS = {
                          "remove_environment",
                          "recompile", "drop_test_snapshots", "record_parity", "load_history", "sync_tick",
                          "_sync_await", "sync_status", "events_claim", "events_record", "events_pending",
-                         "events_tick", "event_status", "events_retry_failed"},
+                         "events_tick", "event_status", "events_retry_failed", "doctor",
+                         "record_document_settings"},
 }
 
 

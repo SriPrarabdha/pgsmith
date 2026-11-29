@@ -54,7 +54,7 @@ DECLARE
                                   'load_history', 'sync_tick', '_sync_await', 'sync_run', 'sync_status',
                                   'schedule_sync', 'unschedule_sync', 'schedule_events', 'unschedule_events',
                                   'events_claim', 'events_record', 'events_pending', 'events_tick',
-                                  'event_status', 'events_retry_failed'];
+                                  'event_status', 'events_retry_failed', 'doctor', 'record_document_settings'];
   grantee text;
 BEGIN
   FOR f IN

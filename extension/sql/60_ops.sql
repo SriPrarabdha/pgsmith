@@ -253,7 +253,8 @@ SET search_path = pg_catalog, flagsmith, pg_temp AS $$
                             count(*) FILTER (WHERE sw.severity = 'warning')::int AS warnings
                      FROM flagsmith.snapshot_warning sw WHERE sw.snapshot_id = e.current_snapshot) w ON true
   LEFT JOIN LATERAL (SELECT pr.started_at, pr.mismatches FROM flagsmith.parity_run pr
-                     WHERE pr.env_key = e.env_key ORDER BY pr.run_id DESC LIMIT 1) p ON true
+                     WHERE pr.env_key = e.env_key AND pr.started_at >= e.created_at  -- not a removed namesake's
+                     ORDER BY pr.run_id DESC LIMIT 1) p ON true
   WHERE e.env_key <> '__pgsmith_test__'
   ORDER BY e.is_default DESC, e.env_key
 $$;

@@ -1,5 +1,45 @@
 # Operations
 
+## Doctor
+
+`pgsmith doctor` (or `SELECT * FROM flagsmith.doctor()`) checks everything pgsmith depends on, including settings
+that live in Flagsmith, and says how to fix each problem. It exits 1 if any check fails, so it can gate a deploy.
+
+```
+$ pgsmith doctor --env production
+
+production
+  OK    configuration          serving snapshot 71, loaded 12 s ago from pusher
+  OK    freshness              last sync or check 12 s ago
+  OK    identity overrides     3 identity overrides served, as in Flagsmith
+  WARN  split hashing          Flagsmith's API hashes this environment's splits by internal identity ids, while pgsmith
+                               and the SDKs in local evaluation hash "<environment key>_<identifier>": a user can land
+                               in different buckets
+                               fix: Flagsmith > Environment settings > turn on "Use consistent hashing"
+                               (use_identity_composite_key_for_hashing)
+  OK    evaluation             compiled to SQL the planner inlines
+  OK    configuration warnings none
+  OK    parity                 0 mismatches over 10000 identities x flags (50000 comparisons), 3 min ago
+  OK    sync                   in-database source production on pg_cron, last success 1 s ago
+```
+
+| Topic | Checks |
+|---|---|
+| configuration | a configuration is loaded, and from where |
+| freshness | the last sync or unchanged check is within `stale_after` |
+| pinned | an operator pinned a snapshot (syncs load but do not serve) |
+| identity overrides | Flagsmith's "Use identity overrides in local evaluation": when it is off, the environment document leaves identity overrides out, so pgsmith and the SDKs in local evaluation never apply them, while Flagsmith's API does |
+| split hashing | Flagsmith's "Use consistent hashing" (`use_identity_composite_key_for_hashing`): when it is off, the API hashes percentage splits and variants by internal identity ids, while pgsmith and the SDKs hash `<environment key>_<identifier>` |
+| evaluation | compiled, or served by the interpreter and why |
+| configuration warnings | what a load could not represent exactly ([known divergences](how-it-works.md#known-divergences)) |
+| parity | the last `pgsmith parity` run: never, mismatches, or against an older configuration |
+| sync | in-database source health and its pg_cron schedule, or an external sync service |
+| events | exposures and events waiting longer than `stale_after` for delivery |
+| jit | JIT is on for this session (it slows whole-table evaluation) |
+
+The two Flagsmith settings come from each environment document pgsmith loads, through `pgsmith sync`/`serve` or
+in-database sync. A configuration loaded as an evaluation context has no such settings, and the doctor says so.
+
 ## Monitor
 
 ```sql

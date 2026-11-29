@@ -47,6 +47,7 @@ The population is any table or view with `identifier text` and `traits jsonb` co
 | Function | |
 |---|---|
 | `flagsmith.health(stale_after)` | one row per environment: snapshot, age, warnings, compiled or not, last parity check, `status` |
+| `flagsmith.doctor(env, stale_after)` | each check of the setup, Flagsmith's own settings included, with a fix ([Operations](operations.md#doctor)); loader role |
 | `flagsmith.environments()` | mirrored environments and their aliases |
 | `flagsmith.pin(env, snapshot_id)` / `unpin(env)` | serve a previous configuration everywhere, now, until unpinned |
 | `flagsmith.load_history(env, n)` | recent loads |

@@ -84,6 +84,10 @@ def fetch_document(api_url: str, server_key: str, timeout: float = 20, max_bytes
     return json.loads(fetch_document_body(api_url, server_key, timeout, max_bytes))
 
 
+DOCUMENT_SETTINGS = ("use_identity_overrides_in_local_eval", "use_identity_composite_key_for_hashing",
+                     "hide_disabled_flags", "updated_at")
+
+
 def document_to_load_args(doc: dict) -> tuple[str, str, str]:
     """(context json, identity_overrides json, source_rev) for flagsmith.apply_context()."""
     ctx = map_environment_document_to_context(doc)
@@ -97,6 +101,9 @@ def load_document(conn: psycopg.Connection, doc: dict, source: str = "pusher") -
     with conn.transaction():
         sid, outcome = conn.execute(
             "SELECT * FROM flagsmith.apply_context(%s::json, %s::json, %s, %s)", (ctx, io, source, rev)).fetchone()
+        # the settings flagsmith.doctor() checks (identity overrides in local evaluation, split hashing)
+        conn.execute("SELECT flagsmith.record_document_settings(%s, %s::jsonb)",
+                     (doc.get("api_key"), dumps({k: doc[k] for k in DOCUMENT_SETTINGS if k in doc})))
     return sid, outcome
 
 

@@ -375,4 +375,5 @@ DECLARE m record;
 BEGIN
   m := flagsmith.map_environment_document(doc);
   RETURN QUERY SELECT * FROM flagsmith.apply_context(m.context, m.identity_overrides, source, m.source_rev);
+  PERFORM flagsmith.record_document_settings(doc ->> 'api_key', flagsmith._document_settings(doc));
 END $$;

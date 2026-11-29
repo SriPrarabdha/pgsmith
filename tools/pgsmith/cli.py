@@ -6,6 +6,7 @@
   pgsmith parity  --population SQL [--sample N] live check against the official SDK
   pgsmith install [--tle]                      install the extension into a database
   pgsmith health                               flagsmith.health() as a table
+  pgsmith doctor  [--env ENV]                  check the setup, Flagsmith settings included; exit 1 on failure
 
 Configuration comes from flags or the environment: PGSMITH_DSN, FLAGSMITH_API_URL,
 FLAGSMITH_SERVER_KEYS (comma-separated server-side environment keys),
@@ -81,6 +82,10 @@ def main(argv: list[str] | None = None) -> int:
 
     s = sub.add_parser("health", help="print flagsmith.health()")
     s.add_argument("--dsn", default=os.environ.get("PGSMITH_DSN"))
+    s = sub.add_parser("doctor", help="check the setup, including Flagsmith's settings, and say how to fix it")
+    s.add_argument("--dsn", default=os.environ.get("PGSMITH_DSN"))
+    s.add_argument("--env", help="one environment (key, alias or name); default: all")
+    s.add_argument("--stale-after", default="5 minutes", help="when a sync counts as stale (default: 5 minutes)")
 
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.DEBUG if a.verbose else logging.INFO,
@@ -127,7 +132,32 @@ def main(argv: list[str] | None = None) -> int:
             for row in cur.fetchall():
                 print(json.dumps(dict(zip(cols, row)), default=str))
         return 0
+    if a.cmd == "doctor":
+        return _doctor(a.dsn, a.env, a.stale_after)
     return 2
+
+
+def _doctor(dsn: str, env: str | None, stale_after: str) -> int:
+    """Print flagsmith.doctor(): exit 1 if any check fails, so it can gate a deploy."""
+    import psycopg
+    with psycopg.connect(dsn) as c:
+        rows = c.execute("SELECT * FROM flagsmith.doctor(%s, %s::interval)", (env, stale_after)).fetchall()
+    tty = sys.stdout.isatty()
+    colour = {"ok": "32", "info": "36", "warn": "33", "fail": "31"}
+    last = object()
+    for environment, topic, status, detail, fix in rows:
+        if environment != last:
+            print(f"\n{environment or 'session'}")
+            last = environment
+        tag = f"{status.upper():<4}"
+        if tty:
+            tag = f"\033[{colour.get(status, '0')}m{tag}\033[0m"
+        print(f"  {tag}  {topic:<22} {detail}")
+        if fix:
+            print(f"  {'':4}  {'':<22} fix: {fix}")
+    counts = {s: sum(1 for r in rows if r[2] == s) for s in ("ok", "info", "warn", "fail")}
+    print(f"\n{counts['ok']} ok, {counts['warn']} warnings, {counts['fail']} failures")
+    return 1 if counts["fail"] else 0
 
 
 def _install(dsn: str, tle: bool) -> int:
