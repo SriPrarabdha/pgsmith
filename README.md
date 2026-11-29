@@ -38,8 +38,9 @@
 </p>
 
 <p align="center">
-  <b>Live playground:</b> real PostgreSQL runs in your browser tab with pgsmith installed. Run Flagsmith's own
-  230 engine tests, query flags for any user and plan a rollout over 10,000 users, with no install:
+  <b>Live playground:</b> PostgreSQL 19 runs in your browser with the pgsmith 0.1.0 release installed. Write your
+  own SQL against it, run Flagsmith's 230 engine tests (then break pgsmith and watch them fail), compare it with
+  Flagsmith's Python engine on made-up inputs, and load a live environment from Flagsmith's API. No install:
   <a href="https://sriprarabdha.github.io/pgsmith-playground/">sriprarabdha.github.io/pgsmith-playground</a>
 </p>
 
