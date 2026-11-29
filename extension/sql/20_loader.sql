@@ -84,7 +84,8 @@ BEGIN
       NULL;  -- fall back to CSV, as the reference does on a JSON error
     END;
   END IF;
-  RETURN string_to_array(s, ',');
+  -- Python's ''.split(',') is [''], Postgres' string_to_array('', ',') is {}: "IN ''" matches an empty value
+  RETURN CASE WHEN s = '' THEN ARRAY['']::text[] ELSE string_to_array(s, ',') END;
 END $$;
 
 CREATE FUNCTION flagsmith._load_condition(

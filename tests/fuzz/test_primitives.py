@@ -41,6 +41,16 @@ numberish = st.one_of(
 )
 
 
+@pytest.fixture(autouse=True)
+def _exact_float_output(cur):
+    # These tests compare float8 results bit for bit. Supabase's postgresql.conf sets extra_float_digits = 0,
+    # which rounds float8 text output to 15 digits on the way to the client; read the exact values instead.
+    # (pgsmith's own float-to-text conversions set extra_float_digits themselves.)
+    cur.execute("SET extra_float_digits = 1")
+    yield
+    cur.execute("RESET extra_float_digits")
+
+
 @SETTINGS
 @given(st.lists(numberish, min_size=1, max_size=40))
 # found by CI fuzzing on PG 14-16: E'\v' is the letter v there, so vertical tabs were not stripped

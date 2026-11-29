@@ -4,7 +4,8 @@ same flags (enabled, value, variant, reason, metadata) and segments.
 
     PGSMITH_FUZZ_EXAMPLES=5000 pytest tests/fuzz/test_engine.py
 
-Counterexamples are written to tests/fuzz/regressions/ in engine-test-data format.
+Counterexamples are written to tests/fuzz/regressions/ (git-ignored scratch) in engine-test-data format;
+reduce the ones worth keeping into tests/regressions/build.py, which CI replays on both tiers.
 """
 from __future__ import annotations
 

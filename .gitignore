@@ -10,3 +10,4 @@ extension/dist/
 *.egg-info/
 bench/results/
 tests/fuzz/.last_run.json
+tests/fuzz/regressions/
