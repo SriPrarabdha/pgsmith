@@ -1,15 +1,21 @@
 # Tag vX.Y.Z (matching extension/VERSION) to publish a release: the install scripts
 # and the database.dev package as release assets, and the sync service image on GHCR.
+# To (re)publish only the image for an existing tag: gh workflow run release.yml -f tag=vX.Y.Z
 name: Release
 on:
   push:
     tags: ['v*']
-permissions:
-  contents: write     # create the release
-  packages: write     # push the image to ghcr.io
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing tag to publish the sync service image for (e.g. v0.1.0)
+        required: true
 jobs:
   release:
+    if: github.event_name == 'push'
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # create the release
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
       - name: Check the tag matches extension/VERSION
@@ -25,11 +31,25 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release create "$GITHUB_REF_NAME" release/* --title "pgsmith $GITHUB_REF_NAME" --generate-notes --verify-tag
+  image:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write   # push the image to ghcr.io
+    env:
+      TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          ref: ${{ inputs.tag || github.ref_name }}
       - name: Sync service image (ghcr.io)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}/sync
+          IMAGE=ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/pgsmith-sync
           echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
-          docker build -f tools/Dockerfile -t "$IMAGE:${GITHUB_REF_NAME#v}" -t "$IMAGE:latest" .
-          docker push "$IMAGE:${GITHUB_REF_NAME#v}" && docker push "$IMAGE:latest"
+          docker build -f tools/Dockerfile \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.version=${TAG#v}" \
+            -t "$IMAGE:${TAG#v}" -t "$IMAGE:latest" .
+          docker push "$IMAGE:${TAG#v}" && docker push "$IMAGE:latest"
