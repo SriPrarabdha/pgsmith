@@ -1,0 +1,45 @@
+{
+  // Given: A segment with IN condition whose value is the empty string ""
+  // When: An evaluation context with an identity that has t = "" (empty string)
+  // Then: The context should be considered part of the segment: "".split(",") is [""]
+  "$schema": "https://raw.githubusercontent.com/Flagsmith/engine-test-data/refs/tags/v2.0.0/schema.json",
+  "context": {
+    "environment": {
+      "key": "key",
+      "name": "Environment"
+    },
+    "identity": {
+      "identifier": "user_1",
+      "key": "key_user_1",
+      "traits": {
+        "t": ""
+      }
+    },
+    "segments": {
+      "1": {
+        "key": "1",
+        "name": "segment_under_test",
+        "rules": [
+          {
+            "type": "ALL",
+            "conditions": [
+              {
+                "operator": "IN",
+                "property": "t",
+                "value": ""
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "result": {
+    "flags": {},
+    "segments": [
+      {
+        "name": "segment_under_test"
+      }
+    ]
+  }
+}

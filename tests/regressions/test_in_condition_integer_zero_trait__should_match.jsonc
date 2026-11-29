@@ -1,0 +1,45 @@
+{
+  // Given: A segment with IN condition using comma-separated values "0,1,2"
+  // When: An evaluation context with an identity that has level = 0 (integer zero)
+  // Then: The context should be considered part of the segment
+  "$schema": "https://raw.githubusercontent.com/Flagsmith/engine-test-data/refs/tags/v2.0.0/schema.json",
+  "context": {
+    "environment": {
+      "key": "key",
+      "name": "Environment"
+    },
+    "identity": {
+      "identifier": "zero_level",
+      "key": "key_zero_level",
+      "traits": {
+        "level": 0
+      }
+    },
+    "segments": {
+      "1": {
+        "key": "1",
+        "name": "levels",
+        "rules": [
+          {
+            "type": "ALL",
+            "conditions": [
+              {
+                "operator": "IN",
+                "property": "level",
+                "value": "0,1,2"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "result": {
+    "flags": {},
+    "segments": [
+      {
+        "name": "levels"
+      }
+    ]
+  }
+}

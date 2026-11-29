@@ -1,0 +1,45 @@
+{
+  // Given: A segment with GREATER_THAN_INCLUSIVE condition whose value "21\u000b" ends in a vertical tab
+  // When: An evaluation context with an identity that has age = 21 (integer)
+  // Then: The context should be considered part of the segment: whitespace around a number is ignored
+  "$schema": "https://raw.githubusercontent.com/Flagsmith/engine-test-data/refs/tags/v2.0.0/schema.json",
+  "context": {
+    "environment": {
+      "key": "key",
+      "name": "Environment"
+    },
+    "identity": {
+      "identifier": "user_1",
+      "key": "key_user_1",
+      "traits": {
+        "age": 21
+      }
+    },
+    "segments": {
+      "1": {
+        "key": "1",
+        "name": "segment_under_test",
+        "rules": [
+          {
+            "type": "ALL",
+            "conditions": [
+              {
+                "operator": "GREATER_THAN_INCLUSIVE",
+                "property": "age",
+                "value": "21\u000b"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "result": {
+    "flags": {},
+    "segments": [
+      {
+        "name": "segment_under_test"
+      }
+    ]
+  }
+}

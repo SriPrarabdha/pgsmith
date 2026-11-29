@@ -9,18 +9,19 @@ import psycopg
 import pytest
 from flag_engine.engine import get_evaluation_result
 
+from tests import corpus
 from tests.strict import diff
 
-CASES = sorted((pathlib.Path(__file__).resolve().parents[1] / "regressions").glob("test_*.json"))
+CASES = sorted((pathlib.Path(__file__).resolve().parents[1] / "regressions").glob("test_*.jsonc"))
 IDS = [p.stem.removeprefix("test_") for p in CASES]
 
 
 def _load(path: pathlib.Path) -> dict:
-    return json.loads(path.read_text())
+    return corpus.load_case(path)  # JSONC, normalised exactly as engine-test-data cases are
 
 
 def test_cases_exist():
-    assert len(CASES) >= 7
+    assert len(CASES) >= 10
 
 
 @pytest.mark.parametrize("path", CASES, ids=IDS)

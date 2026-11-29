@@ -1,0 +1,11 @@
+[
+  "test_flag_dependency__unicode_escaped_feature_name__should_override",
+  "test_greater_than_integer__decimal_condition__should_not_match",
+  "test_not_equal_integer__decimal_condition__should_not_match",
+  "test_in_condition_empty_string__should_match_empty_feature_value",
+  "test_in_condition_empty_string__should_match_empty_trait",
+  "test_in_condition_integer_zero_trait__should_match",
+  "test_in_condition_json_array_float__should_match_shortest_repr",
+  "test_in_condition_json_array_of_numbers__should_match",
+  "test_in_condition_json_array_of_numbers_string_trait__should_match"
+]

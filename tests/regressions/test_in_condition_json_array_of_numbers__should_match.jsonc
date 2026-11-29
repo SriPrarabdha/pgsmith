@@ -1,0 +1,45 @@
+{
+  // Given: A segment with IN condition using JSON array format for numeric values "[1,2,3]"
+  // When: An evaluation context with an identity that has level = 2 (integer)
+  // Then: The context should be considered part of the segment: JSON numbers compare as their string form
+  "$schema": "https://raw.githubusercontent.com/Flagsmith/engine-test-data/refs/tags/v2.0.0/schema.json",
+  "context": {
+    "environment": {
+      "key": "key",
+      "name": "Environment"
+    },
+    "identity": {
+      "identifier": "level_two",
+      "key": "key_level_two",
+      "traits": {
+        "level": 2
+      }
+    },
+    "segments": {
+      "1": {
+        "key": "1",
+        "name": "levels",
+        "rules": [
+          {
+            "type": "ALL",
+            "conditions": [
+              {
+                "operator": "IN",
+                "property": "level",
+                "value": "[1,2,3]"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "result": {
+    "flags": {},
+    "segments": [
+      {
+        "name": "levels"
+      }
+    ]
+  }
+}

@@ -1,0 +1,45 @@
+{
+  // Given: A segment with IN condition using JSON array format with a float "[1.9237469644761165e-215]"
+  // When: An evaluation context with an identity whose trait is the float's shortest round-trip form, as a string
+  // Then: The context should be considered part of the segment
+  "$schema": "https://raw.githubusercontent.com/Flagsmith/engine-test-data/refs/tags/v2.0.0/schema.json",
+  "context": {
+    "environment": {
+      "key": "key",
+      "name": "Environment"
+    },
+    "identity": {
+      "identifier": "user_1",
+      "key": "key_user_1",
+      "traits": {
+        "t": "1.9237469644761165e-215"
+      }
+    },
+    "segments": {
+      "1": {
+        "key": "1",
+        "name": "segment_under_test",
+        "rules": [
+          {
+            "type": "ALL",
+            "conditions": [
+              {
+                "operator": "IN",
+                "property": "t",
+                "value": "[1.9237469644761165e-215]"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "result": {
+    "flags": {},
+    "segments": [
+      {
+        "name": "segment_under_test"
+      }
+    ]
+  }
+}
